@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import type { Product } from "@/lib/products";
+import { categoryLabels, type Product } from "@/lib/products";
+import { ProductGallery } from "./product-gallery";
 import { useCart } from "./cart-context";
 import { useWishlist } from "./wishlist-context";
 import { useToast } from "./toast";
@@ -15,16 +17,13 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [sizeUnit, setSizeUnit] = useState<"in" | "cm">("in");
   const [added, setAdded] = useState(false);
-  const [activeImage, setActiveImage] = useState(0);
   const isWearable = product.category === "hoodies" || product.category === "tee-shirts";
 
-  // The selected color's tagged preview image wins; otherwise the browsed gallery image.
+  // The selected colour's tagged image leads the gallery; all uploaded images stay browsable.
   const activeColor = product.colors.find((c) => c.name === selectedColor);
-  const displayImage = activeColor?.image || product.images[activeImage];
 
   const selectColor = (name: string) => {
     setSelectedColor(name);
-    setActiveImage(0);
   };
 
   const handleAdd = () => {
@@ -41,33 +40,24 @@ export function ProductDetailClient({ product }: { product: Product }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-6 lg:gap-10 mt-4">
       {/* Images */}
-      <div className="space-y-3">
-        <div className="bg-[#F6F5F2] aspect-[3/4] lg:aspect-[4/5] overflow-hidden relative">
-          <img src={displayImage} alt={product.name} fetchPriority="high" decoding="async" className="w-full h-full object-cover" />
-          {product.badge && (
-            <span className="absolute top-4 left-4 bg-white text-[11px] tracking-[0.16em] uppercase px-3 py-1.5 font-medium border border-black/5">
-              {product.badge}
-            </span>
-          )}
-        </div>
-        {product.images.length > 1 && (
-          <div className="flex gap-3">
-            {product.images.map((img, i) => (
-              <button
-                key={i}
-                onClick={() => setActiveImage(i)}
-                className={`w-20 h-20 overflow-hidden border-2 ${activeImage === i ? "border-[#0A0A0A]" : "border-transparent"}`}
-              >
-                <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      <ProductGallery
+        images={product.images}
+        alt={product.name}
+        badge={product.badge}
+        colorImage={activeColor?.image}
+      />
 
       {/* Details */}
       <div className="lg:sticky lg:top-[88px] h-fit lg:pt-2">
-        <div className="text-[11px] tracking-[0.18em] uppercase text-[#8C6A2F]">{product.category}, {product.reviews} reviews</div>
+        <div className="text-[11px] tracking-[0.18em] uppercase text-[#8C6A2F]">
+          <Link
+            href={`/shop?category=${product.category}`}
+            className="underline underline-offset-4 decoration-[#8C6A2F]/40 hover:text-[#0A0A0A] hover:decoration-[#0A0A0A] transition-colors"
+          >
+            {categoryLabels[product.category] ?? product.category}
+          </Link>
+          <span className="text-[#6B6B6B]">, {product.reviews} reviews</span>
+        </div>
         <h1 className="font-serif text-[24px] lg:text-[32px] leading-none tracking-[-0.02em] font-light mt-2">{product.name}</h1>
         <div className="flex items-center gap-3 mt-3">
           <span className="text-xl font-medium">${product.price.toFixed(2)}</span>

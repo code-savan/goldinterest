@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { products as staticProducts } from "@/lib/products";
+import { categoryLabels, products as staticProducts } from "@/lib/products";
 import { getProductBySlug, getProducts } from "@/lib/store";
 import { ProductDetailClient } from "@/components/product-detail-client";
 import { ProductReviews } from "@/components/product-reviews";
@@ -27,7 +27,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           Home
         </Link>
         <span>/</span>
-        <span className="text-black">{product.category}</span>
+        <Link
+          href={`/shop?category=${product.category}`}
+          className="text-black hover:text-[#8C6A2F] hover:underline underline-offset-4 transition-colors"
+        >
+          {categoryLabels[product.category] ?? product.category}
+        </Link>
         <span>/</span>
         <span className="text-black truncate">{product.name}</span>
       </div>
