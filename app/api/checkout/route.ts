@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { orders } from "@/db/schema";
-import { getProducts, getPromoByCode, promoDiscount, requireDb } from "@/lib/store";
+import { getStoredProducts, getPromoByCode, promoDiscount, requireDb } from "@/lib/store";
 import { getWhopClient, whopConfigured } from "@/lib/whop";
 import { limit } from "@/lib/rate-limit";
 
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Your bag is empty." }, { status: 400 });
     }
 
-    const catalog = await getProducts(true);
+    const catalog = await getStoredProducts(true);
     const byId = new Map(catalog.map((p) => [p.id, p]));
 
     const items = [];

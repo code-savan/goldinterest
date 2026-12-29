@@ -9,10 +9,11 @@ import { CALM_EASE } from "../page-transition";
 
 type Row = typeof products.$inferSelect;
 
-const CATEGORIES = ["wallpaper-packs", "printable-posters", "frame-wall-art", "hoodies", "tee-shirts"];
+const CATEGORIES = ["wallpaper-packs", "printable-posters", "frame-wall-art", "hoodies", "tee-shirts", "sweatshirts", "tote-bags"];
 
 const SIZE_GROUPS = [
-  { label: "Apparel", sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL"] },
+  { label: "Apparel", sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"] },
+  { label: "Bags", sizes: ["One size"] },
   { label: "Posters", sizes: ["A3", "A2", "A1"] },
   { label: "Frames", sizes: ["30×40", "40×50", "50×70", "70×100"] },
 ];
@@ -291,7 +292,7 @@ export function ProductsManager({ initial }: { initial: Row[] }) {
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div>
                   <div className="text-[11px] tracking-[0.18em] uppercase text-[#8C6A2F] font-medium">{draft.id ? "Editing" : "New product"}</div>
-                  <div className="font-serif text-[28px] sm:text-[32px] leading-none font-light mt-1.5">
+                  <div className="font-logo text-[28px] sm:text-[32px] leading-none font-light mt-1.5">
                     {draft.id ? draft.name || "Edit product" : "New product"}
                   </div>
                 </div>

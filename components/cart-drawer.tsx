@@ -1,125 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
 import { useCart } from "./cart-context";
+import { Drawer } from "./drawer";
+import { Quantity } from "./quantity";
+import { categoryLabels } from "@/lib/products";
+import { imageFor, money, sized } from "@/lib/product-utils";
 
 export function CartDrawer() {
-  const { items, isOpen, setIsOpen, updateQuantity, removeItem, subtotal } = useCart();
-
-  useEffect(() => {
-    if (!isOpen) return;
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [isOpen, setIsOpen]);
+  const { items, isOpen, setIsOpen, updateQuantity, removeItem, subtotal, count } = useCart();
+  const close = () => setIsOpen(false);
 
   return (
-    <div className={`fixed inset-0 z-50 flex justify-end ${isOpen ? "" : "pointer-events-none"}`} aria-hidden={!isOpen}>
-      <div
-        className={`absolute inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0"}`}
-        onClick={() => setIsOpen(false)}
-      />
-      <div
-        className={`relative w-full max-w-[420px] bg-[#FCFCF9] h-full flex flex-col shadow-2xl transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${isOpen ? "translate-x-0" : "translate-x-full"}`}
-      >
-            <div className="flex items-center justify-between px-6 py-5 border-b border-[#E8E6E1]">
-              <h2 className="font-serif text-[18px] tracking-[0.08em] uppercase">
-                Your Bag <span className="text-[#8C6A2F]">({items.reduce((a, b) => a + b.quantity, 0)})</span>
-              </h2>
-              <button
-                onClick={() => setIsOpen(false)}
-                className="w-8 h-8 border border-[#0A0A0A] flex items-center justify-center text-sm hover:bg-black hover:text-white transition-colors"
-              >
-                ✕
-              </button>
+    <Drawer
+      open={isOpen}
+      onClose={close}
+      title={count ? `Your bag (${count})` : "Your bag"}
+      footer={
+        items.length > 0 && (
+          <>
+            <div className="flex justify-between font-medium">
+              <span>Subtotal</span>
+              <span className="tabular-nums">{money(subtotal)}</span>
             </div>
-
-            <div className="flex-1 overflow-auto px-6 py-6">
-              {items.length === 0 ? (
-                <div className={`py-16 text-center ${isOpen ? "rise-in" : "opacity-0"}`} style={{ animationDelay: "0.1s" }}>
-                  <p className="font-serif text-xl">Your bag is empty</p>
-                  <p className="text-sm text-[#6B6B6B] mt-2">Add some gold to your life.</p>
-                  <button
-                    onClick={() => setIsOpen(false)}
-                    className="mt-6 border border-black px-6 py-3 text-[11px] tracking-[0.16em] uppercase hover:bg-black hover:text-white transition-colors"
-                  >
-                    Continue Shopping
-                  </button>
+            <p className="mt-1 text-sm text-muted">Shipping is free.</p>
+            <Link href="/checkout" onClick={close} className="mt-4 flex h-13 items-center justify-center bg-ink text-sm font-medium text-white transition-colors hover:bg-charcoal">
+              Checkout
+            </Link>
+            <Link href="/cart" onClick={close} className="mt-1 flex h-11 items-center justify-center text-sm underline underline-offset-4">
+              View bag
+            </Link>
+          </>
+        )
+      }
+    >
+      {items.length === 0 ? (
+        <div className="py-16 text-center">
+          <p className="font-head text-lg font-semibold">Your bag is empty</p>
+          <p className="mt-2 text-sm text-muted">Pieces you add will show up here.</p>
+          <Link href="/collections/new-arrivals" onClick={close} className="mt-6 inline-flex h-12 items-center border border-ink px-8 text-sm font-medium transition-colors hover:bg-ink hover:text-white">
+            Shop new arrivals
+          </Link>
+        </div>
+      ) : (
+        <ul className="divide-y divide-border">
+          {items.map((item) => (
+            <li key={`${item.product.id}-${item.size}-${item.color}`} className="flex gap-4 py-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={sized(imageFor(item.product, item.color), 240)} alt="" className="h-[120px] w-24 shrink-0 bg-stone object-cover" />
+              <div className="flex min-w-0 flex-1 flex-col">
+                <div className="flex justify-between gap-3">
+                  <Link href={`/product/${item.product.slug}`} onClick={close} className="text-sm font-medium leading-5 hover:underline">{item.product.name}</Link>
+                  <span className="text-sm font-medium tabular-nums">{money(item.product.price * item.quantity)}</span>
                 </div>
-              ) : (
-                <div className="space-y-5">
-                  {items.map((item, i) => (
-                    <div
-                      key={`${item.product.id}-${item.size}-${item.color}`}
-                      style={{ animationDelay: `${0.05 + i * 0.05}s` }}
-                      className={`flex gap-4 pb-5 border-b border-[#E8E6E1] ${isOpen ? "rise-in" : "opacity-0"}`}
-                    >
-                      <img src={item.product.images[0]} alt={item.product.name} loading="lazy" decoding="async" className="w-20 h-24 object-cover bg-[#F6F5F2]" />
-                      <div className="flex-1 min-w-0">
-                        <Link
-                          href={`/product/${item.product.slug}`}
-                          onClick={() => setIsOpen(false)}
-                          className="text-[13px] leading-tight font-medium line-clamp-2 hover:underline"
-                        >
-                          {item.product.name}
-                        </Link>
-                        <div className="text-[11px] text-[#6B6B6B] mt-1 tracking-wide">
-                          {[item.color, item.size].filter(Boolean).join(", ") || item.product.category}
-                        </div>
-                        <div className="flex items-center justify-between mt-3">
-                          <div className="flex items-center border border-[#E8E6E1]">
-                            <button onClick={() => updateQuantity(item.product.id, item.quantity - 1, item.size, item.color)} className="w-7 h-7 text-sm hover:bg-[#F6F5F2]">
-                              −
-                            </button>
-                            <span className="w-8 text-center text-sm">{item.quantity}</span>
-                            <button onClick={() => updateQuantity(item.product.id, item.quantity + 1, item.size, item.color)} className="w-7 h-7 text-sm hover:bg-[#F6F5F2]">
-                              +
-                            </button>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-sm font-medium">${(item.product.price * item.quantity).toFixed(2)}</div>
-                            <button onClick={() => removeItem(item.product.id, item.size, item.color)} className="text-[10px] tracking-[0.12em] uppercase underline text-[#6B6B6B] hover:text-black">
-                              Remove
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
+                <p className="mt-1 text-sm text-muted">{[item.color, item.size].filter(Boolean).join(", ") || categoryLabels[item.product.category]}</p>
+                <div className="mt-auto flex items-center justify-between pt-3">
+                  <Quantity value={item.quantity} label={item.product.name} onChange={(n) => updateQuantity(item.product.id, n, item.size, item.color)} />
+                  <button onClick={() => removeItem(item.product.id, item.size, item.color)} aria-label={`Remove ${item.product.name}`} className="h-11 text-sm text-muted underline underline-offset-4 hover:text-ink">Remove</button>
                 </div>
-              )}
-            </div>
-
-            {items.length > 0 && (
-              <div
-                style={{ animationDelay: "0.15s" }}
-                className={`border-t border-[#E8E6E1] px-6 py-6 bg-white space-y-4 ${isOpen ? "rise-in" : "opacity-0"}`}
-              >
-                <div className="flex justify-between text-sm">
-                  <span className="text-[#6B6B6B]">Subtotal</span>
-                  <span className="font-medium">${subtotal.toFixed(2)}</span>
-                </div>
-                <div className="text-[11px] text-[#6B6B6B]">Free shipping on every order. Duties included for the EU.</div>
-                <Link
-                  href="/checkout"
-                  onClick={() => setIsOpen(false)}
-                  className="block w-full bg-[#0A0A0A] text-white text-center py-4 text-[11px] tracking-[0.18em] uppercase font-medium hover:bg-[#1A1A1A] transition-colors"
-                >
-                  Checkout, ${subtotal.toFixed(2)}
-                </Link>
-                <Link href="/cart" onClick={() => setIsOpen(false)} className="block w-full text-center text-[11px] tracking-[0.14em] uppercase underline">
-                  View Bag
-                </Link>
               </div>
-            )}
-      </div>
-    </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Drawer>
   );
 }

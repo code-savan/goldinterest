@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "launch:fashion": "tsx scripts/launch-fashion.ts",
     "sitemap:dates": "python3 scripts/refresh-sitemap-dates.py"
   },
   "dependencies": {

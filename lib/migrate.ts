@@ -46,6 +46,13 @@ const MIGRATIONS: Migration[] = [
       `ALTER TABLE settings ADD COLUMN IF NOT EXISTS hero_images JSONB NOT NULL DEFAULT '{}'`,
     ],
   },
+  {
+    // Collections, garment spec and fulfilment details per product.
+    id: "006-product-merch",
+    statements: [
+      `CREATE TABLE IF NOT EXISTS product_merch (product_id TEXT PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE, collections JSONB NOT NULL DEFAULT '[]', garment TEXT, supplier JSONB NOT NULL DEFAULT '{}', updated_at TIMESTAMPTZ DEFAULT NOW())`,
+    ],
+  },
 ];
 
 export async function ensureSchema(): Promise<{ applied: string[] }> {

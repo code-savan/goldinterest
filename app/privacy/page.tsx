@@ -1,56 +1,58 @@
+import type { Metadata } from "next";
 import { LegalLayout } from "@/components/legal-layout";
+import { getSiteContent } from "@/lib/site-content";
 
-export default function PrivacyPage() {
+export const metadata: Metadata = {
+  title: "Privacy Policy",
+  description: "How Gold Interest collects, uses and protects your information.",
+  alternates: { canonical: "/privacy" },
+};
+
+export default async function PrivacyPage() {
+  const { contact } = await getSiteContent();
+  const mail = <a href={`mailto:${contact.email}`}>{contact.email}</a>;
   return (
-    <LegalLayout
-      title="Privacy Policy"
-      subtitle="How we collect, use and protect your information, explained in plain language."
-      updated="September 10, 2026"
-    >
+    <LegalLayout title="Privacy Policy" subtitle="What we collect, why we need it and the choices you have." updated="December 28, 2026">
       <section>
-        <h2 className="font-serif text-xl">1. Who We Are</h2>
-        <p>Gold Interest, C/ de Mallorca 290, 08037 Barcelona, Spain. Email: hello@goldinterest.com. We are the data controller for your personal information.</p>
+        <h2>Who we are</h2>
+        <p>Gold Interest runs this store and decides how your personal information is used. You can reach us at {mail}.</p>
       </section>
       <section>
-        <h2 className="font-serif text-xl">2. What We Collect</h2>
-        <ul className="list-disc pl-5 space-y-1">
-          <li>Order information: name, email, shipping address, phone, order contents</li>
-          <li>Payment information: processed securely by our payment providers (Stripe, PayPal, Klarna), we never store full card numbers</li>
-          <li>Website usage: pages viewed, device, and anonymized analytics via cookies</li>
-          <li>Communications: emails and messages you send us</li>
+        <h2>What we collect</h2>
+        <ul>
+          <li>Order details: your name, email, delivery address and what you bought</li>
+          <li>Payment details: handled by our payment provider, Whop. We never see or store your full card number</li>
+          <li>Site use: pages viewed and basic device information</li>
+          <li>Messages and product reviews you send us</li>
         </ul>
       </section>
       <section>
-        <h2 className="font-serif text-xl">3. How We Use It</h2>
-        <ul className="list-disc pl-5 space-y-1">
-          <li>To fulfill and ship your orders and provide customer support</li>
-          <li>To send order confirmations, shipping updates, and (if you opt in) new drop emails</li>
-          <li>To improve our store, prevent fraud, and comply with law</li>
+        <h2>How we use it</h2>
+        <ul>
+          <li>To make, deliver and support your order</li>
+          <li>To send you messages about that order</li>
+          <li>To improve the store, prevent fraud and meet legal duties</li>
         </ul>
       </section>
       <section>
-        <h2 className="font-serif text-xl">4. Legal Basis (EU GDPR)</h2>
-        <p>We process data on the basis of contract (to fulfill your order), legitimate interest (to improve our services and prevent fraud), consent (for marketing emails), and legal obligation (tax and accounting).</p>
+        <h2>Our legal basis</h2>
+        <p>If you are in the EU or UK, we use your data to carry out our contract with you, to meet legal duties such as tax records, and for our legitimate interest in running and protecting the store. Where we need your consent, we ask for it.</p>
       </section>
       <section>
-        <h2 className="font-serif text-xl">5. Sharing</h2>
-        <p>We share data only with service providers necessary to run the store: payment processors, shipping carriers, email and hosting providers. We do not sell your data. International transfers are protected by standard contractual clauses where required.</p>
+        <h2>Who we share it with</h2>
+        <p>Only the companies that help us run the store: payment processing, production and printing, delivery, email and website hosting. Some of them are outside your country. We do not sell your data.</p>
       </section>
       <section>
-        <h2 className="font-serif text-xl">6. Cookies</h2>
-        <p>We use essential cookies to keep your bag and session, and analytics cookies to understand site usage. You can control cookies in your browser. Our newsletter uses your email only if you subscribe.</p>
+        <h2>Cookies and storage</h2>
+        <p>Your bag and wishlist are saved in your own browser. We also use measurement tools from our payment provider to understand visits and purchases. You can clear or block these in your browser settings.</p>
       </section>
       <section>
-        <h2 className="font-serif text-xl">7. Retention</h2>
-        <p>Order data is retained for 6 years for tax and accounting. Marketing data is kept until you unsubscribe. You can request deletion where legally allowed.</p>
+        <h2>How long we keep it</h2>
+        <p>Order records are kept for 6 years for tax and accounting. You can ask us to delete anything we are not required to keep.</p>
       </section>
       <section>
-        <h2 className="font-serif text-xl">8. Your Rights</h2>
-        <p>You have the right to access, correct, delete, restrict, object, and port your data, and to lodge a complaint with your supervisory authority. Contact hello@goldinterest.com to exercise your rights.</p>
-      </section>
-      <section>
-        <h2 className="font-serif text-xl">9. Contact</h2>
-        <p>For privacy questions, email hello@goldinterest.com. For formal requests, write to the address above.</p>
+        <h2>Your rights</h2>
+        <p>You can ask to see, correct, delete, move or restrict the data we hold about you, or object to how we use it. Email {mail}. You can also complain to the data protection authority where you live.</p>
       </section>
     </LegalLayout>
   );

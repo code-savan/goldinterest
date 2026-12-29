@@ -91,3 +91,11 @@ CREATE TABLE IF NOT EXISTS reviews (
 );
 
 CREATE INDEX IF NOT EXISTS reviews_product_idx ON reviews(product_id);
+
+CREATE TABLE IF NOT EXISTS product_merch (
+  product_id TEXT PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE,
+  collections JSONB NOT NULL DEFAULT '[]',
+  garment TEXT,
+  supplier JSONB NOT NULL DEFAULT '{}',
+  updated_at TIMESTAMPTZ DEFAULT NOW()
+);

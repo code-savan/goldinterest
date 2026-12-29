@@ -2,12 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCart } from "@/components/cart-context";
 import { PaymentIcons } from "@/components/payment-icons";
+import { imageFor, money, sized } from "@/lib/product-utils";
+import { SHIPPING } from "@/lib/shipping";
+
+const FIELD = "mt-1.5 h-12 w-full border border-taupe bg-white px-4 text-base text-ink focus:border-ink focus:outline-none focus-visible:ring-1 focus-visible:ring-ink";
+const LABEL = "block text-sm font-medium";
 
 export default function CheckoutPage() {
-  const router = useRouter();
   const { items, subtotal } = useCart();
   const [form, setForm] = useState({ email: "", name: "", address: "", city: "", zip: "", country: "United States" });
   const [promoInput, setPromoInput] = useState("");
@@ -71,17 +74,16 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="mx-auto max-w-[1400px] px-6 lg:px-8 py-16 text-center">
-        <h1 className="font-serif text-[24px] font-light">Checkout</h1>
-        <p className="text-sm text-[#6B6B6B] mt-2">Your bag is empty. Add products to checkout.</p>
-        <Link href="/shop" className="inline-block mt-6 bg-[#0A0A0A] text-white px-8 py-4 text-[11px] tracking-[0.18em] uppercase">
-          Go to Shop
-        </Link>
+      <div className="mx-auto max-w-[1440px] px-4 py-24 text-center sm:px-6">
+        <h1 className="font-head text-3xl font-semibold tracking-tight">Checkout</h1>
+        <p className="mt-3 text-muted">Your bag is empty.</p>
+        <Link href="/collections/new-arrivals" className="mt-8 inline-flex h-12 items-center bg-ink px-8 text-sm font-medium text-white">Shop new arrivals</Link>
       </div>
     );
   }
 
-  const pay = async () => {
+  const pay = async (e: React.FormEvent) => {
+    e.preventDefault();
     setBusy(true);
     setError("");
     try {
@@ -107,151 +109,100 @@ export default function CheckoutPage() {
     }
   };
 
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setForm({ ...form, [k]: e.target.value });
+
   return (
-    <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8 lg:py-14">
-      <button
-        onClick={() => {
-          if (typeof window !== "undefined" && window.history.length > 1) router.back();
-          else router.push("/cart");
-        }}
-        className="inline-flex items-center gap-2 min-h-[44px] text-[11px] tracking-[0.16em] uppercase text-[#6B6B6B] hover:text-black"
-      >
-        <span aria-hidden>←</span> Back
-      </button>
-      <div className="flex items-center gap-2 text-[11px] tracking-[0.14em] uppercase text-[#6B6B6B] mt-1">
-        <Link href="/cart" className="hover:text-black underline">
-          Bag
-        </Link>
-        <span>→</span>
-        <span className="text-black">Checkout</span>
-      </div>
-      <h1 className="font-serif text-[28px] lg:text-[36px] font-light mt-3 tracking-tight">Checkout</h1>
-      <p className="text-[13px] text-[#6B6B6B] mt-1">Free shipping on every order. All sales final.</p>
+    <div className="mx-auto max-w-[1200px] px-4 pb-20 pt-6 sm:px-6">
+      <Link href="/cart" className="inline-flex min-h-11 items-center text-sm text-muted underline underline-offset-4 hover:text-ink">Back to bag</Link>
+      <h1 className="mt-2 font-head text-3xl font-semibold tracking-tight">Checkout</h1>
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-8 lg:gap-12 mt-6">
-        <div className="space-y-6 bg-white border border-[#E8E6E1] p-5 lg:p-8 h-fit">
-          <div>
-            <h2 className="text-[11px] tracking-[0.18em] uppercase font-medium">Contact and shipping</h2>
-            <p className="text-[12px] text-[#6B6B6B] mt-1">We collect your shipping details here. Payment happens securely through Whop.</p>
-            <div className="grid gap-3 mt-4">
-              <input placeholder="Email *" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="border border-[#E8E6E1] px-4 py-3.5 text-sm focus:outline-none focus:border-[#0A0A0A]" />
-              <input placeholder="Full name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="border border-[#E8E6E1] px-4 py-3.5 text-sm focus:outline-none focus:border-[#0A0A0A]" />
-              <input placeholder="Address *" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="border border-[#E8E6E1] px-4 py-3.5 text-sm focus:outline-none focus:border-[#0A0A0A]" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input placeholder="City *" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="border border-[#E8E6E1] px-4 py-3.5 text-sm focus:outline-none focus:border-[#0A0A0A]" />
-                <input placeholder="ZIP / Postal *" value={form.zip} onChange={(e) => setForm({ ...form, zip: e.target.value })} className="border border-[#E8E6E1] px-4 py-3.5 text-sm focus:outline-none focus:border-[#0A0A0A]" />
-              </div>
-              <select value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} className="border border-[#E8E6E1] px-4 py-3.5 text-sm bg-white">
-                <option>United States</option>
-                <option>Spain</option>
-                <option>France</option>
-                <option>Germany</option>
-                <option>United Kingdom</option>
-                <option>Other</option>
-              </select>
-              <div className="text-[11px] text-[#8C6A2F] bg-[#F5E6C8] border border-[#E8DCC6] px-3 py-2">Free shipping on every order, worldwide. EU delivery in 3 to 5 days, worldwide in 6 to 12 days.</div>
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px] lg:gap-16">
+        <form onSubmit={pay} className="space-y-10">
+          <fieldset>
+            <legend className="font-head text-lg font-semibold">Contact and delivery</legend>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
+              <label className={`${LABEL} sm:col-span-2`}>Email
+                <input required type="email" autoComplete="email" value={form.email} onChange={set("email")} className={FIELD} />
+              </label>
+              <label className={`${LABEL} sm:col-span-2`}>Full name
+                <input required autoComplete="name" value={form.name} onChange={set("name")} className={FIELD} />
+              </label>
+              <label className={`${LABEL} sm:col-span-2`}>Address
+                <input required autoComplete="street-address" value={form.address} onChange={set("address")} className={FIELD} />
+              </label>
+              <label className={LABEL}>City and state or region
+                <input required autoComplete="address-level2" value={form.city} onChange={set("city")} className={FIELD} />
+              </label>
+              <label className={LABEL}>ZIP or postal code
+                <input required autoComplete="postal-code" value={form.zip} onChange={set("zip")} className={FIELD} />
+              </label>
+              <label className={`${LABEL} sm:col-span-2`}>Country
+                <select value={form.country} onChange={set("country")} autoComplete="country-name" className={FIELD}>
+                  {SHIPPING.countries.map((c) => <option key={c}>{c}</option>)}
+                </select>
+              </label>
             </div>
-          </div>
+            {form.country === "Other" && <p className="mt-3 text-sm text-charcoal">Add your country at the end of the address line.</p>}
+            <p className="mt-4 text-sm leading-6 text-muted">
+              {SHIPPING.cost}. Your order takes {SHIPPING.production} to make, then it ships. <Link href="/shipping" target="_blank" className="underline underline-offset-4">Delivery times</Link>
+            </p>
+          </fieldset>
 
-          <div className="border-t border-[#E8E6E1] pt-6">
-            <h2 className="text-[11px] tracking-[0.18em] uppercase font-medium">Discount code</h2>
-            <div className="flex gap-2 mt-3">
+          <div>
+            <label htmlFor="promo" className="font-head text-lg font-semibold">Discount code</label>
+            <div className="mt-3 flex gap-2">
               <input
-                placeholder="Enter code (optional)"
+                id="promo"
                 value={promoInput}
+                autoComplete="off"
+                autoCapitalize="characters"
                 onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
-                className="flex-1 border border-[#E8E6E1] px-4 py-3.5 text-sm uppercase focus:outline-none focus:border-[#0A0A0A]"
+                onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); checkPromo(promoInput); } }}
+                className={FIELD.replace("mt-1.5 ", "")}
               />
-              <button
-                onClick={() => checkPromo(promoInput)}
-                disabled={promoState === "checking" || promoInput.trim().length < 3}
-                className="border border-[#0A0A0A] px-6 text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-[#0A0A0A] hover:text-white transition-colors disabled:opacity-40"
-              >
-                {promoState === "checking" ? "..." : "Apply"}
+              <button type="button" onClick={() => checkPromo(promoInput)} disabled={promoState === "checking" || promoInput.trim().length < 3} className="h-12 shrink-0 border border-ink px-6 text-sm font-medium transition-colors hover:bg-ink hover:text-white disabled:opacity-40">
+                {promoState === "checking" ? "Checking" : "Apply"}
               </button>
             </div>
-            {promoState === "checking" && (
-              <div className="flex items-center gap-2 mt-2 text-[12px] text-[#6B6B6B]">
-                <span className="w-3.5 h-3.5 rounded-full border-2 border-[#C9A96E] border-t-transparent animate-spin" />
-                Checking code
-              </div>
-            )}
-            {promoMsg && promoState !== "checking" && (
-              <div className={`mt-2 text-[12px] px-3 py-2 border ${promo ? "text-green-800 bg-green-50 border-green-200" : "text-red-700 bg-red-50 border-red-200"}`}>
-                {promoMsg}
-                {promo && (
-                  <button
-                    onClick={() => { setPromo(null); setPromoInput(""); setPromoMsg(""); }}
-                    className="ml-2 underline underline-offset-2"
-                  >
-                    Remove
-                  </button>
-                )}
-              </div>
-            )}
+            <p role="status" className={`mt-2 text-sm ${promo ? "text-[#2f5a38]" : "text-[#8f2d22]"}`}>{promoState !== "checking" && promoMsg}</p>
+            {promo && <button type="button" onClick={() => { setPromo(null); setPromoInput(""); setPromoMsg(""); }} className="h-11 text-sm underline underline-offset-4">Remove code</button>}
           </div>
 
-          {error && <div className="text-[12px] text-red-700 bg-red-50 border border-red-200 px-3 py-2">{error}</div>}
-
-          <button
-            onClick={pay}
-            disabled={busy || promoState === "checking"}
-            className="w-full bg-[#0A0A0A] text-white py-4 text-[11px] tracking-[0.18em] uppercase font-medium hover:bg-[#1A1A1A] transition-colors disabled:opacity-60"
-          >
-            {busy ? "Starting secure payment" : promoState === "checking" ? "Checking code" : `Pay $${total.toFixed(2)}`}
-          </button>
-          <div className="mt-4">
-            <PaymentIcons />
+          <div>
+            {error && <p role="alert" className="mb-4 border border-[#8f2d22] bg-white p-4 text-sm text-[#8f2d22]">{error}</p>}
+            <button disabled={busy || promoState === "checking"} className="h-14 w-full bg-ink text-base font-medium text-white transition-colors hover:bg-charcoal disabled:opacity-60">
+              {busy ? "Opening secure payment" : `Continue to payment, ${money(total)}`}
+            </button>
+            <p className="mt-4 text-sm leading-6 text-muted">
+              Payment is handled by Whop on the next page. By ordering you agree to our <Link href="/terms" target="_blank" className="underline underline-offset-4">terms</Link> and <Link href="/returns" target="_blank" className="underline underline-offset-4">returns policy</Link>.
+            </p>
+            <div className="mt-5"><PaymentIcons /></div>
           </div>
-          <p className="text-[11px] text-[#9A9590] mt-3">You will be redirected to Whop to complete payment. By ordering you agree to our Terms and confirm all sales are final.</p>
-        </div>
+        </form>
 
-        <div className="space-y-6">
-          <div className="border border-[#E8E6E1] bg-[#F6F5F2] p-6">
-            <h2 className="text-[11px] tracking-[0.18em] uppercase font-medium">Order Summary</h2>
-            <div className="divide-y divide-[#E8E6E1] mt-4">
-              {items.map((item) => (
-                <div key={`${item.product.id}-${item.size}-${item.color}`} className="flex gap-3 py-3">
-                  <img src={item.product.images[0]} alt={item.product.name} loading="lazy" decoding="async" className="w-16 h-20 object-cover bg-white border border-[#E8E6E1]" />
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[13px] leading-tight line-clamp-2">{item.product.name}</div>
-                    <div className="text-[11px] text-[#6B6B6B] mt-1">
-                      {[item.color, item.size].filter(Boolean).join(", ")}, qty {item.quantity}
-                    </div>
-                  </div>
-                  <div className="text-sm font-medium">${(item.product.price * item.quantity).toFixed(2)}</div>
+        <aside className="order-first h-fit bg-stone p-5 sm:p-6 lg:sticky lg:top-36 lg:order-last" aria-labelledby="order">
+          <h2 id="order" className="font-head text-lg font-semibold">Your order</h2>
+          <ul className="mt-4 divide-y divide-taupe/50">
+            {items.map((item) => (
+              <li key={`${item.product.id}-${item.size}-${item.color}`} className="flex gap-4 py-4 text-sm">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={sized(imageFor(item.product, item.color), 200)} alt="" className="h-20 w-16 shrink-0 bg-white object-cover" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium leading-5">{item.product.name}</p>
+                  <p className="mt-1 text-muted">{[item.color, item.size, `Qty ${item.quantity}`].filter(Boolean).join(", ")}</p>
                 </div>
-              ))}
-            </div>
-            <div className="space-y-2 mt-4 text-sm border-t border-[#E8E6E1] pt-4">
-              <div className="flex justify-between">
-                <span className="text-[#6B6B6B]">Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#6B6B6B]">Shipping</span>
-                <span className="text-[#8C6A2F] font-medium">Free</span>
-              </div>
-              {discount > 0 && (
-                <div className="flex justify-between text-green-800">
-                  <span>Discount{promo ? ` (${promo.code})` : ""}</span>
-                  <span>-${discount.toFixed(2)}</span>
-                </div>
-              )}
-              <div className="flex justify-between text-base font-medium border-t border-[#E8E6E1] pt-3">
-                <span>Total</span>
-                <span>${total.toFixed(2)}</span>
-              </div>
-            </div>
-            <div className="text-[11px] text-[#6B6B6B] mt-3">Duties included for the EU.</div>
-          </div>
-
-          <div className="border border-[#E8E6E1] bg-white p-6 text-[12px] leading-5 text-[#6B6B6B]">
-            <div className="font-medium text-black text-[11px] tracking-[0.14em] uppercase">Need help?</div>
-            <div className="mt-2">hello@goldinterest.com, Mon to Fri, 10am to 6pm CET</div>
-            <div className="mt-2">All sales final. Only damaged or defective items qualify within 48 hours, see Returns.</div>
-          </div>
-        </div>
+                <span className="font-medium tabular-nums">{money(item.product.price * item.quantity)}</span>
+              </li>
+            ))}
+          </ul>
+          <dl className="space-y-2 border-t border-taupe pt-4 text-sm">
+            <div className="flex justify-between"><dt className="text-muted">Subtotal</dt><dd className="tabular-nums">{money(subtotal)}</dd></div>
+            {discount > 0 && <div className="flex justify-between text-[#2f5a38]"><dt>Discount {promo?.code}</dt><dd className="tabular-nums">-{money(discount)}</dd></div>}
+            <div className="flex justify-between"><dt className="text-muted">Shipping</dt><dd>Free</dd></div>
+            <div className="flex justify-between pt-2 text-lg font-semibold"><dt>Total</dt><dd className="tabular-nums">{money(total)}</dd></div>
+          </dl>
+          <p className="mt-4 text-sm text-muted">Need a hand? <Link href="/contact" className="underline underline-offset-4">Contact us</Link></p>
+        </aside>
       </div>
     </div>
   );

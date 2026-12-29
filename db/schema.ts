@@ -1,6 +1,6 @@
 import { pgTable, text, numeric, boolean, integer, jsonb, timestamp } from "drizzle-orm/pg-core";
 
-export type ProductColor = { name: string; hex: string; image?: string };
+export type ProductColor = { name: string; hex: string; image?: string; sizes?: string[] };
 
 export type OrderItem = {
   productId: string;
@@ -29,6 +29,18 @@ export const products = pgTable("products", {
   badge: text("badge"),
   active: boolean("active").notNull().default(true),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+});
+
+/**
+ * Collections, garment spec and fulfilment details, kept beside the product.
+ * `supplier` is for fulfilment only and must never be sent to the storefront.
+ */
+export const productMerch = pgTable("product_merch", {
+  productId: text("product_id").primaryKey(),
+  collections: jsonb("collections").$type<string[]>().notNull().default([]),
+  garment: text("garment"),
+  supplier: jsonb("supplier").$type<Record<string, unknown>>().notNull().default({}),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 

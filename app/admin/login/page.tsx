@@ -33,9 +33,9 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-[380px] my-auto">
         <div className="text-center">
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#C9A96E] flex items-center justify-center">
-            <span className="font-serif text-lg text-[#131315]">G</span>
+            <span className="font-logo text-lg text-[#131315]">G</span>
           </div>
-          <h1 className="font-serif text-2xl text-white font-light mt-4">Store Admin</h1>
+          <h1 className="font-logo text-2xl text-white font-light mt-4">Store Admin</h1>
           <p className="text-[12px] text-white/50 mt-1 tracking-wide">Gold Interest dashboard</p>
         </div>
         <form onSubmit={submit} className="mt-8 bg-white rounded-2xl p-6 space-y-4 shadow-xl">

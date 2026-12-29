@@ -1,62 +1,54 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { categoryLabels, products as staticProducts } from "@/lib/products";
-import { getProductBySlug, getProducts } from "@/lib/store";
+import { Breadcrumb } from "@/components/breadcrumb";
 import { ProductDetailClient } from "@/components/product-detail-client";
 import { ProductReviews } from "@/components/product-reviews";
-import { ProductCard } from "@/components/product-card";
+import { ProductRow, SectionHead } from "@/components/product-row";
+import { COLLECTIONS, DECOR, EDITS, INTERESTS, isWomens } from "@/lib/collections";
+import { categoryLabels, products as staticProducts, type Product } from "@/lib/products";
+import { getProductBySlug, getProducts } from "@/lib/store";
+
+type Props = { params: Promise<{ slug: string }> };
 
 export async function generateStaticParams() {
   const all = await getProducts(false);
   return (all.length ? all : staticProducts).map((p) => ({ slug: p.slug }));
 }
 
-export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const product = await getProductBySlug(slug);
-  if (!product) return notFound();
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = await getProductBySlug((await params).slug);
+  if (!p) return {};
+  return { title: `${p.name}`, description: p.description, alternates: { canonical: `/product/${p.slug}` }, openGraph: { title: p.name, description: p.description, images: p.images.slice(0, 1) } };
+}
 
-  const all = await getProducts(true);
-  const related = [...all.filter((p) => p.category === product.category && p.id !== product.id), ...all.filter((p) => p.category !== product.category)].slice(0, 3);
+/** Same edit or interest first, then same type, then same side of the store. */
+function relatedTo(p: Product, all: Product[]) {
+  const narrow: string[] = (p.collections ?? []).filter((c) => c !== "unisex" && c !== "women");
+  const score = (o: Product) =>
+    (o.collections ?? []).filter((c) => narrow.includes(c)).length * 4 + (isWomens(o) === isWomens(p) ? 2 : 0) + (o.category === p.category ? 1 : 0) + (DECOR.includes(o.category) === DECOR.includes(p.category) ? 8 : 0);
+  return all.filter((o) => o.id !== p.id).sort((a, b) => score(b) - score(a)).slice(0, 4);
+}
+
+export default async function ProductPage({ params }: Props) {
+  const product = await getProductBySlug((await params).slug);
+  if (!product) notFound();
+  const related = relatedTo(product, await getProducts(true));
+  const home = DECOR.includes(product.category)
+    ? "wall-art"
+    : [...INTERESTS, ...EDITS].find((c) => product.collections?.includes(c)) ?? (isWomens(product) ? "women" : product.collections?.includes("unisex") ? "unisex" : undefined);
+  const info = home ? COLLECTIONS[home] : undefined;
 
   return (
-    <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 py-8">
-      {/* Breadcrumb */}
-      <div className="text-[11px] tracking-[0.14em] uppercase text-[#6B6B6B] flex gap-2 items-center">
-        <Link href="/" className="hover:text-black">
-          Home
-        </Link>
-        <span>/</span>
-        <Link
-          href={`/shop?category=${product.category}`}
-          className="text-black hover:text-[#8C6A2F] hover:underline underline-offset-4 transition-colors"
-        >
-          {categoryLabels[product.category] ?? product.category}
-        </Link>
-        <span>/</span>
-        <span className="text-black truncate">{product.name}</span>
-      </div>
-
-      <ProductDetailClient product={product} />
-
+    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 pt-3 lg:pt-5 pb-16 lg:pb-24">
+      <Breadcrumb items={[{ label: "Home", href: "/" }, ...(info?.parent ? [info.parent] : []), info ? { label: info.label, href: `/collections/${info.slug}` } : { label: categoryLabels[product.category], href: `/shop?type=${product.category}` }, { label: product.name }]} />
+      <ProductDetailClient key={product.id} product={product} />
+      {related.length > 0 && (
+        <section className="mt-16 lg:mt-24">
+          <SectionHead title="You may also like" href={info ? `/collections/${info.slug}` : "/shop"} />
+          <ProductRow products={related} />
+        </section>
+      )}
       <ProductReviews productId={product.id} productName={product.name} />
-
-      {/* You Might Also Like — declustered 3 cols */}
-      <section className="mt-20 lg:mt-24 border-t border-[#E8E6E1] pt-12 lg:pt-16">
-        <div className="flex items-end justify-between">
-          <h2 className="font-serif text-[24px] leading-none font-light">
-            You Might <span className="italic">Also Like</span>
-          </h2>
-          <a href="/shop" className="text-[11px] tracking-[0.16em] uppercase underline underline-offset-4 hidden sm:inline">
-            Shop More →
-          </a>
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:gap-12 mt-10">
-          {related.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </section>
     </div>
   );
 }

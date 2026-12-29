@@ -46,7 +46,7 @@ function ImageField({
   uploading,
 }: {
   label: string;
-  hint: string;
+  hint?: string;
   value: string;
   onChange: (url: string) => void;
   onUpload: (file: File) => Promise<void>;
@@ -410,7 +410,7 @@ export function HomepageManager({
       {/* ---------- Page content (FAQ, socials, contact, headings, footer) ---------- */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4">
         <div>
-          <h2 className="font-serif text-[22px] sm:text-[24px] leading-none font-light tracking-tight">Page content</h2>
+          <h2 className="font-logo text-[22px] sm:text-[24px] leading-none font-light tracking-tight">Page content</h2>
           <p className="text-[13px] text-[#6E6E73] mt-1.5">FAQ, socials, contact details, headings and footer.</p>
         </div>
         <div className="w-full sm:w-auto shrink-0">
@@ -533,21 +533,17 @@ export function HomepageManager({
           <Field label="Support hours">
             <input value={content.contact.hours} onChange={(e) => setContent({ ...content, contact: { ...content.contact, hours: e.target.value } })} className={inputCls} />
           </Field>
-          <Field label="Address">
-            <input value={content.contact.address} onChange={(e) => setContent({ ...content, contact: { ...content.contact, address: e.target.value } })} className={inputCls} />
-          </Field>
         </div>
       </Card>
 
       <Card className="p-5 mb-4">
         <div className="text-[11px] tracking-[0.16em] uppercase font-medium mb-1">Category images</div>
-        <p className="text-[12px] text-[#6E6E73] mb-4">Homepage &ldquo;Shop by category&rdquo; tiles. Paste a URL or upload — saved with &ldquo;Save page content&rdquo;.</p>
+        <p className="text-[12px] text-[#6E6E73] mb-4">Images for the wall art tiles on the homepage. Paste a URL or upload one. Saved with &ldquo;Save page content&rdquo;.</p>
         <div className="space-y-2">
           {categories.map((c) => (
             <ImageField
               key={c.id}
               label={c.label}
-              hint={c.count}
               value={content.categories.images[c.id] ?? ""}
               onChange={(url) => setCategoryImage(c.id, url)}
               uploading={catUploading}

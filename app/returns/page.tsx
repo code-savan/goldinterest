@@ -1,60 +1,44 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { LegalLayout } from "@/components/legal-layout";
+import { getSiteContent } from "@/lib/site-content";
 
-export default function ReturnsPage() {
+export const metadata: Metadata = {
+  title: "Returns and Refunds",
+  description: "What we replace or refund, and how to report a problem with your order.",
+  alternates: { canonical: "/returns" },
+};
+
+export default async function ReturnsPage() {
+  const { contact } = await getSiteContent();
+  const mail = <a href={`mailto:${contact.email}`}>{contact.email}</a>;
   return (
-    <LegalLayout
-      title="Returns & Refunds"
-      subtitle="Our policy is simple: all sales are final. We only accept replacements for items that arrive damaged, defective, or incorrectly fulfilled."
-      updated="September 10, 2026"
-    >
-      <div className="bg-[#0A0A0A] text-white p-6 not-prose">
-        <div className="text-[11px] tracking-[0.18em] uppercase text-[#C9A96E]">Important</div>
-        <div className="font-serif text-xl mt-1">All sales final</div>
-        <p className="text-sm text-white/70 mt-2 leading-6">
-          Please choose size and color carefully. Use the size guide on each product page and double-check your cart before paying. We do not offer returns, exchanges, or refunds for change of mind.
-        </p>
-      </div>
-
+    <LegalLayout title="Returns and Refunds" subtitle="If something arrives damaged, faulty or wrong, we replace it or refund it. Everything else is final sale." updated="December 28, 2026">
       <section>
-        <h2 className="font-serif text-xl">What Is Not Returnable</h2>
-        <ul className="list-disc pl-5 space-y-1">
-          <li>Wrong size or color ordered</li>
-          <li>Changed mind after purchase</li>
-          <li>Wallpaper opened, pasted, or cut</li>
-          <li>Posters removed from tube and handled/creased</li>
-          <li>Apparel washed, worn, or with tags removed</li>
+        <h2>What we replace or refund</h2>
+        <ul>
+          <li>Items damaged on the way to you</li>
+          <li>Items with a fault, such as a print error or a failed seam</li>
+          <li>The wrong item, size or colour compared with your order</li>
         </ul>
       </section>
-
       <section>
-        <h2 className="font-serif text-xl">What Is Eligible</h2>
-        <p>We will replace or refund only if:</p>
-        <ul className="list-disc pl-5 space-y-1">
-          <li>Item arrives damaged in transit (with photo evidence of packaging and product)</li>
-          <li>Manufacturing defect (print error, dye flaw, seam failure)</li>
-          <li>Wrong item or size shipped vs. what you ordered</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2 className="font-serif text-xl">How to Report (48-Hour Window)</h2>
-        <p>Email hello@goldinterest.com within 48 hours of delivery with:</p>
-        <ol className="list-decimal pl-5 space-y-1">
-          <li>Order number and item name</li>
-          <li>Photos of the outer package, inner package, and defect/damage</li>
-          <li>Brief description of the issue</li>
+        <h2>How to report a problem</h2>
+        <p>Email {mail} within 48 hours of delivery with:</p>
+        <ol className="mt-2">
+          <li>Your order number</li>
+          <li>Photos of the item and its packaging</li>
+          <li>A short description of what is wrong</li>
         </ol>
-        <p>We aim to respond within 24 hours on business days. If approved, we will arrange a replacement at no cost or issue a refund to the original payment method. We may request return of the defective item at our expense.</p>
+        <p className="mt-3">If your claim is approved, we send a replacement at no cost or refund the original payment method. Refunds take 5 to 10 business days to appear. If we need the item back, we pay for the return.</p>
       </section>
-
       <section>
-        <h2 className="font-serif text-xl">Refunds</h2>
-        <p>Approved refunds go back to the original payment method within 5 to 10 business days after confirmation. Shipping costs are non refundable unless the error was ours. Refunds apply only to approved damaged or defective cases, not to general returns.</p>
+        <h2>What is final sale</h2>
+        <p>We do not offer returns or exchanges for a change of mind, or for a wrong size or colour choice. Please use the <Link href="/help#sizing">size guide</Link> on the product page before you order, or email us and we will help you choose.</p>
       </section>
-
       <section>
-        <h2 className="font-serif text-xl">Need Help Deciding?</h2>
-        <p>We are happy to advise on sizing and color before you order. Contact us at hello@goldinterest.com with your measurements and we will guide you. Once shipped, the sale is final.</p>
+        <h2>Your legal rights</h2>
+        <p>This policy does not affect any right you have under the consumer law of the country where you live. Where the law gives you a right to cancel an order, for example in the EU, we honour it. Email {mail} to use it.</p>
       </section>
     </LegalLayout>
   );

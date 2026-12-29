@@ -1,4 +1,23 @@
-export type Category = "wallpaper-packs" | "printable-posters" | "hoodies" | "tee-shirts" | "frame-wall-art";
+import type { GarmentKey } from "@/lib/garments";
+import type { CollectionSlug } from "@/lib/collections";
+
+/** Product type. Stored as plain text, so new types need no database change. */
+export type Category =
+  | "wallpaper-packs"
+  | "printable-posters"
+  | "frame-wall-art"
+  | "tee-shirts"
+  | "hoodies"
+  | "sweatshirts"
+  | "tote-bags";
+
+export type ProductColor = {
+  name: string;
+  hex: string;
+  image?: string;
+  /** Sizes made in this colour, when it differs from the product's full range. */
+  sizes?: string[];
+};
 
 export type Product = {
   id: string;
@@ -9,48 +28,49 @@ export type Product = {
   oldPrice?: number;
   rating: number;
   reviews: number;
-  colors: { name: string; hex: string; image?: string }[];
+  colors: ProductColor[];
   sizes?: string[];
   description: string;
   details: string[];
   images: string[];
   featured?: boolean;
   badge?: string;
+  /** Every collection the product belongs to. One listing, many collections. */
+  collections?: CollectionSlug[];
+  /** Garment spec shown on the product page (fabric, fit, size guide, care). */
+  garment?: GarmentKey;
+  /** ISO date, used by New Arrivals and the "Newest" sort. */
+  createdAt?: string;
 };
 
-export const categories: { id: Category; label: string; count: string; image: string; href: string }[] = [
+export const categories: { id: Category; label: string; image: string; href: string }[] = [
   {
     id: "wallpaper-packs",
-    label: "Wallpaper Packs",
-    count: "18 DESIGNS",
+    label: "Wallpapers",
     image: "https://images.unsplash.com/photo-1616047006789-b7af5afb8c20?w=600&auto=format&fit=crop&q=60",
     href: "/shop?category=wallpaper-packs",
   },
   {
     id: "printable-posters",
     label: "Printable Posters",
-    count: "24 EDITIONS",
     image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600&auto=format&fit=crop&q=60",
     href: "/shop?category=printable-posters",
   },
   {
     id: "frame-wall-art",
-    label: "Frame Wall Art",
-    count: "14 FRAMES",
+    label: "Framed Wall Art",
     image: "https://images.unsplash.com/photo-1618221469555-7f3ad97540d6?w=600&auto=format&fit=crop&q=60",
     href: "/shop?category=frame-wall-art",
   },
   {
     id: "hoodies",
     label: "Hoodies",
-    count: "12 STYLES",
     image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&auto=format&fit=crop&q=60",
     href: "/shop?category=hoodies",
   },
   {
     id: "tee-shirts",
-    label: "Tee Shirts",
-    count: "16 GRAPHICS",
+    label: "T-Shirts",
     image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&auto=format&fit=crop&q=60",
     href: "/shop?category=tee-shirts",
   },
@@ -103,7 +123,6 @@ export const products: Product[] = [
     details: ["3 rolls per pack", "Subtle metallic pearl ink", "Lightfast and UV resistant", "Paste the wall application"],
     images: [
       "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=800&auto=format&fit=crop&q=60",
-      "https://images.unsplash.com/photo-1444703686983-3d5158dd1200?w=800&auto=format&fit=crop&q=60",
     ],
     featured: true,
   },
@@ -222,7 +241,6 @@ export const products: Product[] = [
     description: "Two framed black and white prints with deep black frames and generous white space. A calm pair for a hallway or home office.",
     details: ["2 framed prints included", "Black solid wood frames", "Acid free mount"],
     images: [
-      "https://images.unsplash.com/photo-1577083552792-a92a68f971a5?w=800&auto=format&fit=crop&q=60",
       "https://images.unsplash.com/photo-1513519245088-0e12902e5a38?w=800&auto=format&fit=crop&q=60",
     ],
     featured: false,
@@ -271,7 +289,6 @@ export const products: Product[] = [
     details: ["450gsm cotton", "Tonal embroidery", "Kangaroo pocket", "Unisex, S to 3XL"],
     images: [
       "https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?w=800&auto=format&fit=crop&q=60",
-      "https://images.unsplash.com/photo-1578681994506-b8f463cea48a?w=800&auto=format&fit=crop&q=60",
     ],
     featured: true,
   },
@@ -363,11 +380,13 @@ export function getRelatedProducts(product: Product, limit = 4) {
 }
 
 export const categoryLabels: Record<Category, string> = {
-  "wallpaper-packs": "Wallpaper Packs",
+  "wallpaper-packs": "Wallpapers",
   "printable-posters": "Printable Posters",
-  "frame-wall-art": "Frame Wall Art",
+  "frame-wall-art": "Framed Wall Art",
+  "tee-shirts": "T-Shirts",
   hoodies: "Hoodies",
-  "tee-shirts": "Tee Shirts",
+  sweatshirts: "Sweatshirts",
+  "tote-bags": "Tote Bags",
 };
 
 /** Default tile images for the homepage "Shop by category" section (overridable in admin). */

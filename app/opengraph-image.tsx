@@ -15,8 +15,8 @@ export default function OpengraphImage() {
           flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0A0A0A",
-          border: "6px solid #C9A96E",
+          background: "#171717",
+          border: "6px solid #B7A69A",
         }}
       >
         <div
@@ -27,14 +27,14 @@ export default function OpengraphImage() {
             alignItems: "center",
             justifyContent: "center",
             borderRadius: "999px",
-            border: "4px solid #C9A96E",
+            border: "4px solid #B7A69A",
           }}
         >
           <div
             style={{
               fontSize: 78,
               lineHeight: 1,
-              color: "#C9A96E",
+              color: "#B7A69A",
               fontFamily: "Georgia, 'Times New Roman', serif",
             }}
           >
@@ -46,13 +46,13 @@ export default function OpengraphImage() {
             marginTop: 28,
             fontSize: 54,
             letterSpacing: 14,
-            color: "#FCFCF9",
+            color: "#F8F7F4",
             fontFamily: "Georgia, 'Times New Roman', serif",
           }}
         >
           GOLD INTEREST
         </div>
-        <div style={{ marginTop: 14, fontSize: 24, letterSpacing: 6, color: "#C9A96E" }}>
+        <div style={{ marginTop: 14, fontSize: 24, letterSpacing: 6, color: "#B7A69A" }}>
           WALLPAPERS · POSTERS · APPAREL
         </div>
       </div>

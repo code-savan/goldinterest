@@ -3,6 +3,8 @@ import { asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { products } from "@/db/schema";
 import { products as staticProducts } from "@/lib/products";
+import { COLLECTIONS, productsIn } from "@/lib/collections";
+import { getBestsellerIds, getProducts } from "@/lib/store";
 
 // Refresh hourly so new/edited products are picked up without redeploys.
 export const revalidate = 3600;
@@ -63,7 +65,11 @@ async function productEntries(): Promise<ProductEntry[]> {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const entries = await productEntries();
+  const [entries, all, best] = await Promise.all([productEntries(), getProducts(), getBestsellerIds()]);
+  // Only collections with something in them exist as pages.
+  const collectionUrls: MetadataRoute.Sitemap = Object.keys(COLLECTIONS)
+    .filter((slug) => productsIn(slug, all, best).length > 0)
+    .map((slug) => ({ url: `${siteUrl}/collections/${slug}`, changeFrequency: "weekly", priority: 0.9 }));
 
   const productUrls: MetadataRoute.Sitemap = entries.map((p) => ({
     // encodeURI: stored slugs predate URL-safe enforcement and may contain
@@ -78,7 +84,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${siteUrl}/`, lastModified: LASTMOD["/"], changeFrequency: "daily", priority: 1 },
     { url: `${siteUrl}/shop`, lastModified: LASTMOD["/shop"], changeFrequency: "weekly", priority: 0.9 },
+    ...collectionUrls,
     ...productUrls,
+    ...["/about", "/contact", "/help"].map((path) => ({ url: `${siteUrl}${path}`, changeFrequency: "monthly" as const, priority: 0.5 })),
     { url: `${siteUrl}/privacy`, lastModified: LASTMOD["/privacy"], changeFrequency: "monthly", priority: 0.6 },
     { url: `${siteUrl}/returns`, lastModified: LASTMOD["/returns"], changeFrequency: "monthly", priority: 0.6 },
     { url: `${siteUrl}/shipping`, lastModified: LASTMOD["/shipping"], changeFrequency: "monthly", priority: 0.6 },

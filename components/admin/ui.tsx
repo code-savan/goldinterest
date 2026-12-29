@@ -12,7 +12,7 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end sm:justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
       <div className="min-w-0">
-        <h1 className="font-serif text-[26px] sm:text-[30px] lg:text-[34px] leading-tight sm:leading-none font-light tracking-tight">{title}</h1>
+        <h1 className="font-logo text-[26px] sm:text-[30px] lg:text-[34px] leading-tight sm:leading-none font-light tracking-tight">{title}</h1>
         {sub && <p className="text-[13px] text-[#6E6E73] mt-1.5 sm:mt-2 leading-5">{sub}</p>}
       </div>
       {action && <div className="w-full sm:w-auto shrink-0">{action}</div>}

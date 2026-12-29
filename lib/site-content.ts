@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { SHIPPING } from "@/lib/shipping";
 
 /* ---------- Types ---------- */
 
@@ -73,23 +74,31 @@ export const DEFAULT_FAQ: FaqContent = {
   items: [
     {
       q: "What do you sell?",
-      a: "Wallpaper packs with 3 rolls, printable posters as instant downloads with an archival print option, framed wall art in solid oak with museum glass, heavyweight hoodies in 450gsm cotton and tee shirts in 180gsm organic cotton. Everything is designed in our studio and ships free.",
+      a: "Graphic T-shirts, hoodies and sweatshirts, plus wallpapers, printable posters and framed wall art for the home.",
     },
     {
-      q: "Do you ship internationally?",
-      a: "Yes, we ship worldwide from Barcelona. Delivery is 3 to 5 business days in the EU and 6 to 12 days worldwide. Shipping is free on every order. Duties are included for EU orders. Outside the EU, duties and taxes are calculated at checkout.",
+      q: "Where do you ship, and what does it cost?",
+      a: `${SHIPPING.cost}. We ship to the United States, Spain, the rest of the EU, the UK and most other countries. Orders are made after you buy them, which takes ${SHIPPING.production}, and delivery time is added on top.`,
+    },
+    {
+      q: "How long will my order take?",
+      a: SHIPPING.zones.map((z) => `${z.name}: ${z.fashion} for clothing and bags, ${z.decor} for wall art and home décor.`).join(" ") + ` These are estimates and come after the ${SHIPPING.production} it takes to make your order.`,
+    },
+    {
+      q: "Will I pay customs or import taxes?",
+      a: "Orders that cross a customs border can be charged import tax or duty by the destination country. If that happens, the carrier will contact you before delivery.",
+    },
+    {
+      q: "How do I choose the right size?",
+      a: "Every clothing page has a size guide with garment measurements in inches and centimetres. Compare them with something you already own. Sizes differ between styles, so check the guide for each one.",
     },
     {
       q: "What is your return and refund policy?",
-      a: "All sales are final, so we do not offer returns or exchanges for change of mind, wrong size or color choice. We only replace or refund items that arrive damaged, defective or incorrectly fulfilled. Please contact us within 48 hours of delivery with photos. See our Returns and Refunds page for full details.",
+      a: "All sales are final for change of mind, wrong size or colour choice, except where the law in your country gives you the right to cancel. If an item arrives damaged, faulty or is not what you ordered, email us within 48 hours of delivery with photos and we will replace or refund it.",
     },
     {
-      q: "How can I reach support?",
-      a: "Email us at hello@goldinterest.com, Monday to Friday, 10am to 6pm CET. We usually reply within 24 hours. For damaged orders, please include your order number and photos.",
-    },
-    {
-      q: "How do I choose a size and care for products?",
-      a: "Our apparel is unisex and garment dyed. Check the size guide on each product page, from S to 3XL, with inch and cm options. Wallpaper pastes straight to the wall with no soaking and wipes clean with a damp cloth. Posters ship rolled in a tube or as an instant download. Framed art arrives ready to hang.",
+      q: "How can I check on my order?",
+      a: "Use the Find an order page with your order number and the email you used at checkout, or email us and we will look it up for you.",
     },
   ],
 };
@@ -105,7 +114,7 @@ export const DEFAULT_SOCIALS: SocialsContent = {
 export const DEFAULT_CONTACT: ContactContent = {
   email: "hello@goldinterest.com",
   hours: "Mon to Fri, 10am to 6pm CET",
-  address: "C/ de Mallorca 290, Barcelona, ES",
+  address: "",
 };
 
 export const DEFAULT_SECTIONS: SectionsContent = {
@@ -114,24 +123,22 @@ export const DEFAULT_SECTIONS: SectionsContent = {
   categoriesTitleAccent: "we make,",
   categoriesTitleB: "curated by use",
   categoriesSub:
-    "Five collections: Wallpaper Packs, Printable Posters, Frame Wall Art, Hoodies and Tee Shirts. Each one made with care, in its own material and scale.",
+    "Clothing, wallpapers, printable posters and framed wall art.",
   featuredKicker: "Featured Collection",
   featuredTitleA: "Editors'",
   featuredTitleAccent: "picks,",
   featuredTitleB: "worn and hung",
-  featuredSub: "A short edit of our most loved pieces. Free shipping on everything.",
+  featuredSub: "A short edit from across the store. Free shipping on everything.",
   wallpapersKicker: "Art for Your Screen, Your Space",
   wallpapersTitleA: "Wallpaper",
   wallpapersTitleAccent: "Packs",
   wallpapersTitleB: "Printable Posters",
-  wallpapersSub:
-    "Beautiful designs for calm walls in matte, washable and lightly textured finishes. From Aurum Minimal to Golden Horizon. Posters come as an instant download or as an archival print with gold foil.",
+  wallpapersSub: "Wallpapers, printable posters and framed wall art for the rooms you live in.",
   apparelKicker: "Find Your Interest",
   apparelTitleA: "Hoodies &",
   apparelTitleAccent: "Tee Shirts,",
   apparelTitleB: "softly made",
-  apparelSub:
-    "Made for food lovers and comfort seekers. Tomato, Avocado and Chili tees in soft 180gsm organic cotton with water based inks, plus garment dyed hoodies in Bone, Noir and Clay. Unisex, S to 3XL.",
+  apparelSub: "Graphic T-shirts, hoodies and sweatshirts.",
   visitKicker: "Visit the Shop",
   visitTitleA: "All products,",
   visitTitleAccent: "one place",
@@ -141,7 +148,7 @@ export const DEFAULT_SECTIONS: SectionsContent = {
 
 export const DEFAULT_FOOTER: FooterContent = {
   blurb:
-    "Gold Interest makes wallpapers, posters and apparel in our studio. Designed with care and made to last.",
+    "Fashion, wall art and home décor for people who dress and decorate around what they love. Established 2024.",
   bottomNote: "All sales final. See Returns and Refunds for our damaged goods policy.",
 };
 
@@ -166,6 +173,32 @@ export const DEFAULT_CONTENT: SiteContent = {
 
 const KEYS = Object.keys(DEFAULT_CONTENT) as ContentKey[];
 
+/* ---------- Clean-up of copy saved before the 2026 relaunch ---------- */
+
+// Old saved copy names a street address and makes material and customs claims
+// that no longer hold. Saved text is only used when it is free of them.
+const STALE = /barcelona|mallorca|dut(y|ies)|\d+\s?gsm|\bstudio\b|garment.dyed|most loved|aurum|gold foil/i;
+
+function keepFresh<T extends object>(saved: T, fallback: T): T {
+  const out = { ...saved } as Record<string, unknown>;
+  for (const [k, v] of Object.entries(out)) {
+    if (typeof v === "string" && STALE.test(v)) out[k] = (fallback as Record<string, unknown>)[k];
+  }
+  return out as T;
+}
+
+function clean(c: SiteContent): SiteContent {
+  const items = Array.isArray(c.faq.items) ? c.faq.items : [];
+  const outdated = items.some((i) => STALE.test(i.a));
+  return {
+    ...c,
+    faq: { ...keepFresh(c.faq, DEFAULT_FAQ), items: outdated || items.length === 0 ? DEFAULT_FAQ.items : items },
+    contact: { ...c.contact, address: "" },
+    sections: keepFresh(c.sections, DEFAULT_SECTIONS),
+    footer: keepFresh(c.footer, DEFAULT_FOOTER),
+  };
+}
+
 /* ---------- Reads (cached, self-creating table) ---------- */
 
 export async function getSiteContent(): Promise<SiteContent> {
@@ -188,11 +221,11 @@ const getCachedContent = unstable_cache(
       out.categories = {
         images: { ...DEFAULT_CATEGORIES.images, ...((out.categories as CategoriesContent | undefined)?.images ?? {}) },
       };
-      return out;
+      return clean(out);
     } catch {
       return DEFAULT_CONTENT;
     }
   },
-  ["site-content"],
+  ["site-content-v2"],
   { tags: ["site-content"], revalidate: 300 }
 );

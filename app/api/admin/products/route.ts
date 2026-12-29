@@ -41,7 +41,8 @@ export async function POST(req: Request) {
       details: Array.isArray(b.details) ? b.details : [],
       images: Array.isArray(b.images) ? b.images : [],
       badge: b.badge || null,
-      active: b.active !== false,
+      // Products added by the store agent stay hidden until approved in admin.
+      active: req.headers.get("x-store-agent") === "1" ? false : b.active !== false,
     };
     await db.insert(products).values(row);
     return NextResponse.json({ ok: true, id });

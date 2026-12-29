@@ -1,202 +1,197 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Logo } from "./logo";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import type { NavData } from "@/lib/collections";
 import { useCart } from "./cart-context";
 import { useWishlist } from "./wishlist-context";
-import { categories } from "@/lib/products";
-import { DEFAULT_CONTACT } from "@/lib/site-content";
+import { Logo } from "./logo";
+import { AccountIcon, BagIcon, ChevronIcon, CloseIcon, HeartIcon, MenuIcon, SearchIcon } from "./icons";
 
-const nav = [
-  { label: "Shop", href: "/shop" },
-  { label: "Wallpaper Packs", href: "/shop?category=wallpaper-packs" },
-  { label: "Apparel", href: "/shop?category=hoodies" },
-  { label: "FAQ", href: "#faq" },
-];
+const ICON = "relative w-11 h-11 flex items-center justify-center hover:opacity-60 transition-opacity";
+const TOP = "h-12 inline-flex items-center gap-1 text-[14px] font-medium border-b-2 border-transparent hover:border-charcoal transition-colors";
 
-const mobileLinks = [
-  { label: "All Products", href: "/shop", count: "14" },
-  ...categories.map((c) => ({ label: c.label, href: c.href, count: c.count.split(" ")[0] })),
-  { label: "FAQ", href: "#faq", count: "" },
-];
-
-export function Header({ contact = DEFAULT_CONTACT }: { contact?: { email: string; hours: string } }) {
+export function Header({ nav, email }: { nav: NavData; email?: string }) {
   const { count, setIsOpen } = useCart();
   const { count: wishCount, setIsOpen: setWishOpen } = useWishlist();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const [menu, setMenu] = useState<"fashion" | "decor" | null>(null);
+  const [mobile, setMobile] = useState(false);
+  const [search, setSearch] = useState(false);
+  const [q, setQ] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Moving to another page closes whatever was open.
+  const [prevPath, setPrevPath] = useState(pathname);
+  if (prevPath !== pathname) {
+    setPrevPath(pathname);
+    setMenu(null);
+    setMobile(false);
+    setSearch(false);
+  }
 
   useEffect(() => {
-    const onScroll = () => setVisible(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (search) input.current?.focus();
+  }, [search]);
 
-  // Lock body scroll while the mobile sheet is open
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [mobileOpen]);
-
-  // Close on Escape
-  useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobile && !menu && !search) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key !== "Escape") return;
+      setMobile(false);
+      setMenu(null);
+      setSearch(false);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [mobileOpen]);
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    if (mobile) document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [mobile, menu, search]);
+
+  const open = (m: "fashion" | "decor") => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMenu(m);
+  };
+  const closeSoon = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setMenu(null), 160);
+  };
+  const shut = () => {
+    setMenu(null);
+    setMobile(false);
+  };
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (!q.trim()) return;
+    setSearch(false);
+    setMobile(false);
+    router.push(`/search?q=${encodeURIComponent(q.trim())}`);
+  };
+
+  const extra = [
+    nav.newArrivals && { label: "New Arrivals", href: "/collections/new-arrivals" },
+    nav.bestsellers && { label: "Bestsellers", href: "/collections/bestsellers" },
+    nav.sale && { label: "Sale", href: "/collections/sale" },
+  ].filter((l): l is { label: string; href: string } => Boolean(l));
+
+  const searchForm = (id: string, ref?: typeof input) => (
+    <form onSubmit={submit} role="search" className="flex items-center gap-3 border-b border-charcoal">
+      <SearchIcon className="shrink-0" />
+      <label htmlFor={id} className="sr-only">Search the store</label>
+      <input ref={ref} id={id} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search hoodies, koi, wallpaper" enterKeyHint="search" className="flex-1 min-w-0 h-12 bg-transparent text-[16px] outline-none placeholder:text-muted" />
+      <button type="submit" className="h-11 px-2 text-[14px] font-medium">Search</button>
+    </form>
+  );
 
   return (
     <>
-      <header
-        className={`fixed left-0 right-0 z-40 bg-[#FCFCF9]/95 backdrop-blur-md border-b border-[#E8E6E1] transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${visible ? "translate-y-0 opacity-100 top-[34px]" : "-translate-y-full opacity-0 pointer-events-none top-0"}`}
-      >
-        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 h-[64px] flex items-center justify-between gap-6">
-          <Link href="/" className="shrink-0">
-            <Logo />
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-9">
-            {nav.map((n) => (
-              <a
-                key={n.label}
-                href={n.href}
-                className="relative text-[11px] tracking-[0.2em] uppercase font-medium text-[#0A0A0A]/65 hover:text-[#0A0A0A] transition-colors py-1 group"
-              >
-                {n.label}
-                <span className="absolute left-0 -bottom-1 w-full h-px bg-[#C9A96E] scale-x-0 group-hover:scale-x-100 transition-transform origin-left duration-300" />
-              </a>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-1">
-            {/* Wishlist — no box, minimal icon */}
-            <button
-              onClick={() => setWishOpen(true)}
-              aria-label="Wishlist"
-              className="relative p-2.5 text-[#0A0A0A] hover:text-[#8C6A2F] transition-colors"
-            >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-                <path d="M12 21s-6.5-4.2-8.8-9.1A5.2 5.2 0 0 1 12 5.1a5.2 5.2 0 0 1 8.8 6.8C18.5 16.8 12 21 12 21Z" />
-              </svg>
-              {wishCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#C9A96E] text-white text-[10px] min-w-[16px] h-[16px] px-1 flex items-center justify-center rounded-full font-medium leading-none">
-                  {wishCount}
-                </span>
-              )}
-            </button>
-
-            {/* Cart — no box, minimal icon */}
-            <button
-              onClick={() => setIsOpen(true)}
-              aria-label="Cart"
-              className="relative p-2.5 text-[#0A0A0A] hover:text-[#8C6A2F] transition-colors"
-            >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4">
-                <path d="M6 7h12l-1 12H7L6 7Z" />
-                <path d="M9 7V5a3 3 0 0 1 6 0v2" />
-              </svg>
-              {count > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-[#0A0A0A] text-white text-[10px] min-w-[16px] h-[16px] px-1 flex items-center justify-center rounded-full font-medium leading-none">
-                  {count}
-                </span>
-              )}
-            </button>
-
-            <button
-              onClick={() => setMobileOpen((v) => !v)}
-              className="md:hidden p-2.5 text-[#0A0A0A] ml-1"
-              aria-label="Menu"
-            >
-              <div className="space-y-1">
-                <div className={`w-5 h-px bg-black transition-all ${mobileOpen ? "rotate-45 translate-y-[3px]" : ""}`} />
-                <div className={`w-5 h-px bg-black transition-opacity ${mobileOpen ? "opacity-0" : "opacity-100"}`} />
-                <div className={`w-5 h-px bg-black transition-all ${mobileOpen ? "-rotate-45 -translate-y-[3px]" : ""}`} />
-              </div>
-            </button>
+      <header className="sticky top-0 z-40 bg-background border-b border-[#E8E4DE]" onMouseLeave={closeSoon}>
+        <div className="mx-auto max-w-[1440px] px-2 sm:px-4 lg:px-8">
+          <div className="h-[60px] lg:h-[68px] grid grid-cols-[1fr_auto_1fr] items-center">
+            <div className="flex items-center">
+              <button type="button" className={`${ICON} lg:hidden`} aria-label="Open menu" aria-expanded={mobile} onClick={() => setMobile(true)}><MenuIcon /></button>
+              <button type="button" className={`${ICON} hidden lg:flex`} aria-label="Search" aria-expanded={search} onClick={() => { setMenu(null); setSearch((v) => !v); }}><SearchIcon /></button>
+            </div>
+            <Link href="/" aria-label="Gold Interest home" className="origin-center max-[374px]:scale-90"><Logo /></Link>
+            <div className="flex items-center justify-end">
+              <button type="button" className={`${ICON} hidden sm:flex`} aria-label={`Wishlist, ${wishCount} items`} onClick={() => setWishOpen(true)}><HeartIcon />{wishCount > 0 && <Count n={wishCount} />}</button>
+              <Link href="/account" className={ICON} aria-label="Your orders"><AccountIcon /></Link>
+              <button type="button" className={ICON} aria-label={`Bag, ${count} items`} onClick={() => setIsOpen(true)}><BagIcon />{count > 0 && <Count n={count} />}</button>
+            </div>
           </div>
+
+          <nav aria-label="Main" className="hidden lg:flex justify-center gap-9">
+            {nav.fashion.length > 0 && (
+              <button type="button" className={`${TOP} ${menu === "fashion" ? "border-charcoal" : ""}`} aria-expanded={menu === "fashion"} aria-controls="mega" onMouseEnter={() => open("fashion")} onClick={() => setMenu(menu === "fashion" ? null : "fashion")}>
+                Fashion <ChevronIcon className={`transition-transform ${menu === "fashion" ? "rotate-180" : ""}`} />
+              </button>
+            )}
+            {nav.decor.length > 0 && (
+              <button type="button" className={`${TOP} ${menu === "decor" ? "border-charcoal" : ""}`} aria-expanded={menu === "decor"} aria-controls="mega" onMouseEnter={() => open("decor")} onClick={() => setMenu(menu === "decor" ? null : "decor")}>
+                Wall Art &amp; Home Décor <ChevronIcon className={`transition-transform ${menu === "decor" ? "rotate-180" : ""}`} />
+              </button>
+            )}
+            {extra.map((l) => (<Link key={l.href} href={l.href} className={TOP} onMouseEnter={closeSoon}>{l.label}</Link>))}
+          </nav>
         </div>
+
+        {menu && (
+          <div id="mega" className="hidden lg:block absolute inset-x-0 top-full bg-background border-b border-[#E8E4DE] shadow-[0_16px_32px_-20px_rgba(41,39,37,.35)]" onMouseEnter={() => open(menu)}>
+            <div className="mx-auto max-w-[1080px] px-8 py-9 flex justify-center gap-24">
+              {menu === "fashion"
+                ? nav.fashion.map((g) => (
+                    <div key={g.href} className={g.women ? "min-w-[340px]" : "min-w-[200px]"}>
+                      <Link href={g.href} onClick={shut} className="font-head text-[17px] font-semibold hover:underline underline-offset-4">{g.title}</Link>
+                      <ul className={`mt-4 grid gap-x-10 gap-y-1 ${g.women ? "grid-cols-2" : ""}`}>
+                        {g.links.map((l) => (<li key={l.href}><Link href={l.href} onClick={shut} className="block py-1.5 text-[14px] text-muted hover:text-ink">{l.label}</Link></li>))}
+                      </ul>
+                    </div>
+                  ))
+                : (
+                    <div>
+                      <Link href="/collections/wall-art" onClick={shut} className="font-head text-[17px] font-semibold hover:underline underline-offset-4">Shop all wall art and décor</Link>
+                      <ul className="mt-4 flex gap-10">
+                        {nav.decor.map((l) => (<li key={l.href}><Link href={l.href} onClick={shut} className="block py-1.5 text-[14px] text-muted hover:text-ink">{l.label}</Link></li>))}
+                      </ul>
+                    </div>
+                  )}
+            </div>
+          </div>
+        )}
+
+        {search && (
+          <div className="hidden lg:block absolute inset-x-0 top-full bg-background border-b border-[#E8E4DE]">
+            <div className="mx-auto max-w-[760px] px-8 py-8">{searchForm("site-search", input)}</div>
+          </div>
+        )}
       </header>
 
-      {/* Mobile nav sheet — rendered outside the transformed <header> so `fixed inset-0` covers the viewport */}
-      <div className={`md:hidden fixed inset-0 z-[70] ${mobileOpen ? "" : "pointer-events-none"}`} aria-hidden={!mobileOpen}>
-        <div
-          className={`absolute inset-0 bg-black/30 backdrop-blur-[2px] transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0"}`}
-          onClick={() => setMobileOpen(false)}
-        />
-        <div
-          className={`absolute inset-0 bg-[#FCFCF9] flex flex-col shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.32,0.72,0,1)] ${mobileOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"}`}
-        >
-              {/* Top bar */}
-              <div className="flex items-center justify-between px-4 sm:px-6 h-[64px] border-b border-[#E8E6E1] shrink-0">
-                <Link href="/" onClick={() => setMobileOpen(false)}>
-                  <Logo />
-                </Link>
-                <button
-                  onClick={() => setMobileOpen(false)}
-                  className="w-10 h-10 flex items-center justify-center text-[#0A0A0A]"
-                  aria-label="Close menu"
-                >
-                  <span className="text-[22px] font-light leading-none">✕</span>
-                </button>
-              </div>
-
-              {/* Links — peak mobile: large serif, airy */}
-              <div className="flex-1 overflow-auto px-6 py-8">
-                <div className="text-[10px] tracking-[0.24em] uppercase text-[#8C6A2F]/70 font-medium">Menu</div>
-                <nav className="mt-4 space-y-1">
-                  {mobileLinks.map((l, i) => (
-                    <a
-                      key={l.label}
-                      href={l.href}
-                      onClick={() => setMobileOpen(false)}
-                      style={{ animationDelay: `${0.08 + i * 0.05}s` }}
-                      className={`flex items-baseline justify-between py-3 border-b border-[#E8E6E1]/60 group ${mobileOpen ? "rise-in" : "opacity-0"}`}
-                    >
-                      <span className="font-serif text-[26px] leading-none tracking-[-0.02em] font-light group-active:text-[#8C6A2F]">{l.label}</span>
-                      {l.count && <span className="text-[11px] tracking-[0.14em] text-[#9A9590]">{l.count}</span>}
-                    </a>
-                  ))}
-                </nav>
-
-                <div
-                  style={{ animationDelay: "0.35s" }}
-                  className={mobileOpen ? "rise-in" : "opacity-0"}
-                >
-                  <div className="mt-8 grid grid-cols-2 gap-3">
-                    <a href="/cart" onClick={() => setMobileOpen(false)} className="border border-[#E8E6E1] bg-white py-3 text-center text-[11px] tracking-[0.16em] uppercase">
-                      Bag ({count})
-                    </a>
-                    <a href="/shop" onClick={() => setMobileOpen(false)} className="bg-[#0A0A0A] text-white py-3 text-center text-[11px] tracking-[0.16em] uppercase">
-                      Shop Now
-                    </a>
-                  </div>
-
-                  <div className="mt-10 pt-8 border-t border-[#E8E6E1]">
-                    <div className="text-[11px] tracking-[0.16em] uppercase text-[#8C6A2F]">Get in touch</div>
-                    <div className="text-sm text-[#6B6B6B] mt-2 leading-6">
-                      {contact.email}
-                      <br />
-                      <span className="text-[#9A9590]">{contact.hours}</span>
-                    </div>
-                    <div className="text-[11px] tracking-wide text-[#6B6B6B] mt-6">Free shipping on every order, worldwide</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom bar */}
-              <div className="px-6 py-4 border-t border-[#E8E6E1] flex items-center justify-between text-[11px] tracking-[0.14em] uppercase text-[#9A9590] bg-[#FCFCF9]">
-                <span>© Gold Interest</span>
-                <span className="text-[#C9A96E]">Est. 2024</span>
-              </div>
+      {/* Mobile menu */}
+      <div className={`lg:hidden fixed inset-0 z-[70] ${mobile ? "" : "pointer-events-none"}`} inert={!mobile}>
+        <button type="button" aria-label="Close menu" tabIndex={-1} className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${mobile ? "opacity-100" : "opacity-0"}`} onClick={() => setMobile(false)} />
+        <div role="dialog" aria-modal="true" aria-label="Menu" className={`absolute inset-y-0 left-0 w-[88%] max-w-[400px] bg-background flex flex-col transition-transform duration-300 ease-[cubic-bezier(.32,.72,0,1)] ${mobile ? "translate-x-0" : "-translate-x-full"}`}>
+          <div className="flex items-center justify-between pl-5 pr-2 h-[60px] border-b border-[#E8E4DE] shrink-0">
+            <span className="font-head font-semibold text-[17px]">Menu</span>
+            <button type="button" className={ICON} aria-label="Close menu" onClick={() => setMobile(false)}><CloseIcon /></button>
+          </div>
+          <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-10">
+            <div className="py-4">{searchForm("mobile-search")}</div>
+            {nav.fashion.map((g) => (<MobileGroup key={g.href} title={g.title} href={g.href} links={g.links} onNav={shut} open={!g.women} />))}
+            {nav.decor.length > 0 && <MobileGroup title="Wall Art & Home Décor" href="/collections/wall-art" links={nav.decor} onNav={shut} />}
+            {extra.map((l) => (<Link key={l.href} href={l.href} onClick={shut} className="flex items-center min-h-[52px] border-b border-[#E8E4DE] font-head font-semibold text-[16px]">{l.label}</Link>))}
+            <div className="pt-4 grid">
+              <button type="button" className="text-left min-h-[44px] text-[15px] text-muted" onClick={() => { setMobile(false); setWishOpen(true); }}>Wishlist{wishCount ? ` (${wishCount})` : ""}</button>
+              {[["Your orders", "/account"], ["About Us", "/about"], ["Contact", "/contact"], ["Help & FAQs", "/help"]].map(([label, href]) => (<Link key={href} href={href} onClick={shut} className="flex items-center min-h-[44px] text-[15px] text-muted">{label}</Link>))}
+              {email && <a href={`mailto:${email}`} className="flex items-center min-h-[44px] text-[15px] text-muted">{email}</a>}
+            </div>
+          </div>
         </div>
       </div>
     </>
+  );
+}
+
+function Count({ n }: { n: number }) {
+  return <span className="absolute top-1 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-charcoal text-white text-[11px] leading-[18px] text-center font-medium">{n > 99 ? "99+" : n}</span>;
+}
+
+function MobileGroup({ title, href, links, onNav, open }: { title: string; href: string; links: { label: string; href: string }[]; onNav: () => void; open?: boolean }) {
+  return (
+    <details open={open} className="group border-b border-[#E8E4DE]">
+      <summary className="flex items-center justify-between min-h-[52px] cursor-pointer list-none [&::-webkit-details-marker]:hidden font-head font-semibold text-[16px]">
+        {title}<ChevronIcon className="transition-transform group-open:rotate-180" />
+      </summary>
+      <ul className="pb-3">
+        <li><Link href={href} onClick={onNav} className="flex items-center min-h-[44px] text-[15px] font-medium">Shop all</Link></li>
+        {links.map((l) => (<li key={l.href}><Link href={l.href} onClick={onNav} className="flex items-center min-h-[44px] text-[15px] text-muted">{l.label}</Link></li>))}
+      </ul>
+    </details>
   );
 }

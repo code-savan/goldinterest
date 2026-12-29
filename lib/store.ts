@@ -1,9 +1,13 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { cache } from "react";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { db } from "@/db";
-import { orders, products, promos, settings, webhookEvents } from "@/db/schema";
+import { orders, productMerch, products, promos, settings, webhookEvents } from "@/db/schema";
 import type { OrderItem } from "@/db/schema";
-import { products as staticProducts, type Category, type Product } from "@/lib/products";
+import { products as staticProducts, type Category, type Product, type ProductColor } from "@/lib/products";
+import { LEGACY_COLLECTIONS, type CollectionSlug } from "@/lib/collections";
+import { GARMENTS, type GarmentKey } from "@/lib/garments";
+import { draftProducts } from "@/lib/launch";
 
 export type { OrderItem };
 
@@ -13,16 +17,29 @@ export type StoreSettings = typeof settings.$inferSelect;
 
 type ProductRow = typeof products.$inferSelect;
 
-function rowToProduct(r: ProductRow): Product {
+type Merch = { collections: string[]; garment: string | null };
+
+/** Older rows sometimes hold a plain string where a list is expected. */
+const asList = (v: unknown): string[] =>
+  Array.isArray(v) ? v.map(String) : typeof v === "string" && v.trim() ? [v] : [];
+
+/** Stock photos the image host has since removed. Stored products may still list them. */
+const GONE = ["photo-1444703686983-3d5158dd1200", "photo-1577083552792-a92a68f971a5", "photo-1578681994506-b8f463cea48a"];
+const liveImages = (l: string[]) => l.filter((u) => !GONE.some((g) => u.includes(g)));
+
+/** "Bestseller" is only ever shown from real sales, never from a typed badge. */
+const cleanBadge = (b: string | null | undefined) => (b && !/best\s*-?seller/i.test(b) ? b : undefined);
+
+function rowToProduct(r: ProductRow, merch?: Merch): Product {
   // Guard the storefront against blank or duplicated color names
   // (they render as duplicate React keys and untaggable swatches).
   const seen = new Set<string>();
-  const colors = (((r.colors as { name: string; hex: string; image?: string }[]) ?? []).filter((c) => {
+  const colors = ((r.colors as ProductColor[]) ?? []).filter((c) => {
     const name = (c.name || "").trim().toLowerCase();
     if (!name || seen.has(name)) return false;
     seen.add(name);
     return true;
-  }) as { name: string; hex: string; image?: string }[]);
+  });
   return {
     id: r.id,
     slug: r.slug,
@@ -35,9 +52,12 @@ function rowToProduct(r: ProductRow): Product {
     colors,
     sizes: (r.sizes as string[] | null) ?? undefined,
     description: r.description ?? "",
-    details: (r.details as string[]) ?? [],
-    images: (r.images as string[]) ?? [],
-    badge: r.badge ?? undefined,
+    details: asList(r.details),
+    images: liveImages(asList(r.images)),
+    badge: cleanBadge(r.badge),
+    collections: (merch?.collections?.length ? merch.collections : LEGACY_COLLECTIONS[r.id] ?? []) as CollectionSlug[],
+    garment: merch?.garment && merch.garment in GARMENTS ? (merch.garment as GarmentKey) : undefined,
+    createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : undefined,
   };
 }
 
@@ -52,23 +72,71 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
 
 /* ---------- Storefront reads (DB first, static fallback) ---------- */
 
-export async function getProducts(activeOnly = true): Promise<Product[]> {
+/** Collections and garment per product. Empty until migration 006 has run. */
+async function getMerch(): Promise<Map<string, Merch>> {
   return safe(async () => {
-    const rows = activeOnly
-      ? await db!.select().from(products).where(eq(products.active, true)).orderBy(asc(products.createdAt))
-      : await db!.select().from(products).orderBy(asc(products.createdAt));
-    if (rows.length === 0) return staticProducts;
-    return rows.map(rowToProduct);
-  }, staticProducts);
+    const rows = await db!
+      .select({ id: productMerch.productId, collections: productMerch.collections, garment: productMerch.garment })
+      .from(productMerch);
+    return new Map(rows.map((r) => [r.id, { collections: asList(r.collections), garment: r.garment }]));
+  }, new Map());
+}
+
+const staticCatalog = staticProducts.map((p) => ({
+  ...p,
+  badge: cleanBadge(p.badge),
+  collections: LEGACY_COLLECTIONS[p.id] ?? [],
+}));
+
+/** Real, stored products only. Checkout and admin use this. */
+export const getStoredProducts = cache(async (activeOnly = true): Promise<Product[]> => {
+  return safe(async () => {
+    const q = db!.select().from(products);
+    const [rows, merch] = await Promise.all([
+      activeOnly ? q.where(eq(products.active, true)).orderBy(asc(products.createdAt)) : q.orderBy(asc(products.createdAt)),
+      getMerch(),
+    ]);
+    if (rows.length === 0) return staticCatalog;
+    return rows.map((r) => rowToProduct(r, merch.get(r.id)));
+  }, staticCatalog);
+});
+
+/**
+ * What shoppers see. With SHOW_DRAFTS=1 (local preview only) the prepared
+ * launch pieces are mixed in, so they can be reviewed before they are stored.
+ */
+export async function getProducts(activeOnly = true): Promise<Product[]> {
+  const stored = await getStoredProducts(activeOnly);
+  if (process.env.SHOW_DRAFTS !== "1") return stored;
+  const have = new Set(stored.map((p) => p.id));
+  return [...stored, ...draftProducts().filter((d) => !have.has(d.id))];
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
-  const all = await getProducts(false);
   const want = normalizeSlug(slug);
-  const match = (p: Product) => normalizeSlug(p.slug) === want;
-  return all.find((p) => match(p) && (p as Product & { active?: boolean }).active !== false)
-    ?? all.find(match);
+  return (await getProducts(true)).find((p) => normalizeSlug(p.slug) === want);
 }
+
+/* ---------- Bestsellers: only from real, paid sales ---------- */
+
+const PAID = ["paid", "preparing", "shipped", "delivered"];
+/** Below this many paid orders a ranking would be noise, so none is shown. */
+const MIN_PAID_ORDERS = 25;
+const MIN_UNITS = 3;
+
+const cachedBestsellers = unstable_cache(
+  async (): Promise<string[]> =>
+    safe(async () => {
+      const rows = await db!.select({ items: orders.items }).from(orders).where(inArray(orders.status, PAID));
+      if (rows.length < MIN_PAID_ORDERS) return [];
+      const units = new Map<string, number>();
+      for (const r of rows) for (const i of r.items as OrderItem[]) units.set(i.productId, (units.get(i.productId) ?? 0) + i.quantity);
+      return [...units].filter(([, n]) => n >= MIN_UNITS).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([id]) => id);
+    }, []),
+  ["bestsellers"],
+  { revalidate: 3600 }
+);
+export const getBestsellerIds = async (): Promise<string[]> => (db ? cachedBestsellers() : []);
 
 /**
  * Page params can arrive percent-encoded ("Nightcrawlers%20only") when the

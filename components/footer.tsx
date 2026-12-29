@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Logo } from "./logo";
 import { PaymentIcons } from "./payment-icons";
+import type { NavData, NavLink } from "@/lib/collections";
 import { DEFAULT_CONTACT, DEFAULT_FOOTER, DEFAULT_SOCIALS, getSiteContent, type SocialNetwork } from "@/lib/site-content";
 
 const ICON_CLS =
-  "w-9 h-9 rounded-full border border-white/15 flex items-center justify-center text-white/70 hover:text-white hover:border-white/30 hover:bg-white/5 transition-all";
+  "w-11 h-11 rounded-full border border-white/20 flex items-center justify-center text-white/70 hover:text-white hover:border-white/30 hover:bg-white/5 transition-all";
 
 function SocialIcon({ network }: { network: SocialNetwork }) {
   switch (network) {
@@ -38,7 +39,7 @@ function SocialIcon({ network }: { network: SocialNetwork }) {
       return (
         <svg width="16" height="11" viewBox="0 0 24 16" fill="none">
           <path d="M23.5 2.3c-.2-.9-.9-1.6-1.8-1.8C19.9 0 12 0 12 0S4.1 0 2.3.5C1.4.7.7 1.4.5 2.3 0 4.2 0 8 0 8s0 3.8.5 5.7c.2.9.9 1.6 1.8 1.8C4.1 16 12 16 12 16s7.9 0 9.7-.5c.9-.2 1.6-.9 1.8-1.8.5-1.9.5-5.7.5-5.7s0-3.8-.5-5.7Z" fill="currentColor" />
-          <path d="M9.7 11.2 15.5 8 9.7 4.8v6.4Z" fill="#0A0A0A" />
+          <path d="M9.7 11.2 15.5 8 9.7 4.8v6.4Z" fill="#171717" />
         </svg>
       );
     case "x":
@@ -59,7 +60,38 @@ const NETWORK_LABELS: Record<SocialNetwork, string> = {
   x: "X",
 };
 
-export async function Footer() {
+const HELP: NavLink[] = [
+  { label: "Help & FAQs", href: "/help" },
+  { label: "Shipping Information", href: "/shipping" },
+  { label: "Returns and Refunds", href: "/returns" },
+  { label: "Find an order", href: "/account" },
+];
+
+const COMPANY: NavLink[] = [
+  { label: "About Us", href: "/about" },
+  { label: "Contact", href: "/contact" },
+  { label: "Privacy Policy", href: "/privacy" },
+  { label: "Terms and Conditions", href: "/terms" },
+];
+
+function Column({ title, links }: { title: string; links: NavLink[] }) {
+  return (
+    <nav aria-label={title}>
+      <h2 className="mb-3 font-head text-sm font-semibold text-white">{title}</h2>
+      <ul>
+        {links.map((l) => (
+          <li key={l.href}>
+            <Link href={l.href} className="inline-block py-1.5 text-sm text-white/70 transition-colors hover:text-white">
+              {l.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export async function Footer({ nav }: { nav: NavData }) {
   let contact = DEFAULT_CONTACT;
   let footer = DEFAULT_FOOTER;
   let socials = DEFAULT_SOCIALS;
@@ -71,18 +103,30 @@ export async function Footer() {
   } catch {}
 
   const visible = socials.links.filter((l) => l.active && l.url.trim() !== "");
+  const shop: NavLink[] = [
+    ...(nav.newArrivals ? [{ label: "New Arrivals", href: "/collections/new-arrivals" }] : []),
+    ...(nav.bestsellers ? [{ label: "Bestsellers", href: "/collections/bestsellers" }] : []),
+    ...(nav.sale ? [{ label: "Sale", href: "/collections/sale" }] : []),
+    ...nav.fashion.map((g) => ({ label: g.title, href: g.href })),
+    ...nav.decor,
+  ];
 
   return (
-    <footer className="bg-[#0A0A0A] text-white mt-16">
-      <div className="mx-auto max-w-[1400px] px-6 lg:px-8">
-        <div className="py-10 lg:py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 border-b border-white/10">
-          <div className="sm:col-span-2 lg:col-span-1">
-            <div className="bg-white inline-flex p-3 rounded-sm">
-              <Logo />
-            </div>
-            <p className="text-[13px] leading-6 text-white/60 mt-4 max-w-xs">{footer.blurb}</p>
+    <footer className="safe-pb bg-ink text-white">
+      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:py-16">
+          <div className="col-span-2 md:col-span-3 lg:col-span-1">
+            <Logo onDark />
+            <p className="mt-5 max-w-sm text-sm leading-6 text-white/70">{footer.blurb}</p>
+            <p className="mt-4 text-sm text-white/70">
+              <a href={`mailto:${contact.email}`} className="inline-block py-1.5 text-white underline underline-offset-4">
+                {contact.email}
+              </a>
+              <br />
+              {contact.hours}
+            </p>
             {visible.length > 0 && (
-              <div className="flex gap-3 mt-6">
+              <div className="mt-5 flex gap-3">
                 {visible.map((l) => (
                   <a key={l.id} href={l.url} target="_blank" rel="noreferrer" aria-label={NETWORK_LABELS[l.network]} className={ICON_CLS}>
                     <SocialIcon network={l.network} />
@@ -91,51 +135,17 @@ export async function Footer() {
               </div>
             )}
           </div>
-
-          <div>
-            <h4 className="text-[11px] tracking-[0.18em] uppercase font-medium mb-4 text-[#C9A96E]">Shop</h4>
-            <ul className="space-y-2.5 text-[13px] text-white/70">
-              <li><Link href="/shop" className="hover:text-white">All Products</Link></li>
-              <li><Link href="/shop?category=wallpaper-packs" className="hover:text-white">Wallpaper Packs</Link></li>
-              <li><Link href="/shop?category=printable-posters" className="hover:text-white">Printable Posters</Link></li>
-              <li><Link href="/shop?category=frame-wall-art" className="hover:text-white">Frame Wall Art</Link></li>
-              <li><Link href="/shop?category=hoodies" className="hover:text-white">Hoodies</Link></li>
-              <li><Link href="/shop?category=tee-shirts" className="hover:text-white">Tee Shirts</Link></li>
-              <li><Link href="/cart" className="hover:text-white">Cart</Link></li>
-              <li><Link href="/checkout" className="hover:text-white">Checkout</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-[11px] tracking-[0.18em] uppercase font-medium mb-4 text-[#C9A96E]">Help</h4>
-            <ul className="space-y-2.5 text-[13px] text-white/70">
-              <li><Link href="/shipping" className="hover:text-white">Shipping & Delivery</Link></li>
-              <li><Link href="/returns" className="hover:text-white">Returns & Refunds</Link></li>
-              <li><Link href="/terms" className="hover:text-white">Terms & Conditions</Link></li>
-              <li><Link href="/privacy" className="hover:text-white">Privacy Policy</Link></li>
-            </ul>
-          </div>
-
-          <div>
-            <h4 className="text-[11px] tracking-[0.18em] uppercase font-medium mb-4 text-[#C9A96E]">Contact</h4>
-            <ul className="space-y-2.5 text-[13px] text-white/70">
-              <li>{contact.email}</li>
-              <li className="text-white/50">{contact.hours}</li>
-              <li className="pt-2 text-[11px] leading-4 text-white/50">{contact.address}</li>
-            </ul>
-          </div>
+          <Column title="Shop" links={shop} />
+          <Column title="Help" links={HELP} />
+          <Column title="Gold Interest" links={COMPANY} />
         </div>
 
-        <div className="py-8 flex flex-col lg:flex-row gap-6 lg:items-center lg:justify-between">
-          <div className="space-y-3">
-            <div className="text-[11px] tracking-[0.14em] uppercase text-white/50">Secure Payments With</div>
-            <PaymentIcons />
-            <div className="text-[11px] text-white/40">All transactions are encrypted and secure. We never store card details.</div>
+        <div className="flex flex-col gap-5 border-t border-white/15 py-8 text-xs leading-5 text-white/60 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p>© {new Date().getFullYear()} Gold Interest. All rights reserved.</p>
+            <p>{footer.bottomNote}</p>
           </div>
-          <div className="text-[11px] tracking-wide text-white/40 lg:text-right">
-            <div>© {new Date().getFullYear()} Gold Interest. All rights reserved.</div>
-            <div className="mt-1">{footer.bottomNote}</div>
-          </div>
+          <PaymentIcons />
         </div>
       </div>
     </footer>
