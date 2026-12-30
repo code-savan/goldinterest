@@ -9,6 +9,7 @@ export type Category =
   | "tee-shirts"
   | "hoodies"
   | "sweatshirts"
+  | "tank-tops"
   | "tote-bags";
 
 export type ProductColor = {
@@ -386,6 +387,7 @@ export const categoryLabels: Record<Category, string> = {
   "tee-shirts": "T-Shirts",
   hoodies: "Hoodies",
   sweatshirts: "Sweatshirts",
+  "tank-tops": "Tank Tops",
   "tote-bags": "Tote Bags",
 };
 

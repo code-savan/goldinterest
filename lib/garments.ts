@@ -12,6 +12,7 @@ export type GarmentKey =
   | "essential-sweatshirt"
   | "womens-relaxed-tee"
   | "womens-cropped-hoodie"
+  | "womens-racerback-tank"
   | "everyday-tote";
 
 export type SizeRow = { size: string; values: number[]; body?: string };
@@ -141,6 +142,28 @@ export const GARMENTS: Record<GarmentKey, Garment> = {
       row("3XL", [29, 28, 10.75], "54–57"),
     ],
     tolerance: "Measurements can vary by up to 2 in (5 cm).",
+  },
+  "womens-racerback-tank": {
+    key: "womens-racerback-tank",
+    name: "Women's Racerback Tank",
+    cut: "Women's",
+    fit: "Women's fitted cut",
+    fitNote: "Between sizes? We suggest the larger one.",
+    material: "60% combed ring-spun cotton, 40% polyester",
+    weight: "4 oz/yd²",
+    features: ["Scoop neck", "Racerback", "Lightweight jersey", "Self-binding seams in a matching colour"],
+    care: PRINTED_CARE,
+    sizes: ["XS", "S", "M", "L", "XL", "2XL"],
+    columns: ["Length", "Width"],
+    rows: [
+      row("XS", [26.75, 14]),
+      row("S", [27.37, 15]),
+      row("M", [28, 16]),
+      row("L", [28.62, 17]),
+      row("XL", [29.25, 18]),
+      row("2XL", [29.87, 19]),
+    ],
+    tolerance: "Measured flat. Measurements can vary by up to 1 in (2.5 cm).",
   },
   "womens-cropped-hoodie": {
     key: "womens-cropped-hoodie",

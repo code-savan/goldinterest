@@ -45,7 +45,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       <header className="lg:hidden shrink-0 z-40 bg-[#131315] border-b border-white/10 safe-pt">
         <div className="flex items-center gap-3 pl-4 pr-2 min-h-[60px]">
           <div className="w-9 h-9 rounded-full border border-[#C9A96E] bg-[#0A0A0A] flex items-center justify-center shrink-0">
-            <span className="font-logo text-[14px] tracking-[0.1em] text-[#C9A96E] font-light">G</span>
+            <span className="font-head text-[14px] tracking-[0.1em] text-[#C9A96E] font-light">G</span>
           </div>
           <div className="flex-1 min-w-0">
             <div className="text-[9px] tracking-[0.24em] uppercase text-[#C9A96E] leading-none">Gold Admin</div>
@@ -102,10 +102,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         >
           <div className="flex items-center gap-3 px-5 min-h-[60px] border-b border-white/10">
             <div className="w-9 h-9 rounded-full border border-[#C9A96E] bg-[#0A0A0A] flex items-center justify-center shrink-0">
-              <span className="font-logo text-[14px] tracking-[0.1em] text-[#C9A96E] font-light">G</span>
+              <span className="font-head text-[14px] tracking-[0.1em] text-[#C9A96E] font-light">G</span>
             </div>
             <div>
-              <div className="font-logo text-[14px] tracking-[0.12em] uppercase text-white leading-none">
+              <div className="font-head text-[14px] tracking-[0.12em] uppercase text-white leading-none">
                 Gold Interest
               </div>
               <div className="text-[9px] tracking-[0.24em] uppercase text-[#C9A96E] mt-1">Admin</div>
@@ -122,10 +122,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="px-6 pt-8 pb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full border border-[#C9A96E] bg-[#0A0A0A] flex items-center justify-center shrink-0">
-              <span className="font-logo text-[16px] tracking-[0.1em] text-[#C9A96E] font-light">G</span>
+              <span className="font-head text-[16px] tracking-[0.1em] text-[#C9A96E] font-light">G</span>
             </div>
             <div>
-              <div className="font-logo text-[15px] tracking-[0.12em] uppercase text-white">Gold Interest</div>
+              <div className="font-head text-[15px] tracking-[0.12em] uppercase text-white">Gold Interest</div>
               <div className="text-[10px] tracking-[0.24em] uppercase text-[#C9A96E]">Admin</div>
             </div>
           </div>

@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireDb } from "@/lib/store";
 import { DEFAULT_CONTENT, type ContentKey } from "@/lib/site-content";
@@ -34,7 +34,8 @@ export async function PUT(req: Request) {
       }
     }
     if (saved.length === 0) return NextResponse.json({ error: "Nothing to save." }, { status: 400 });
-    revalidateTag("site-content", "max");
+    revalidateTag("site-content", { expire: 0 });
+    revalidatePath("/", "layout");
     return NextResponse.json({ ok: true, saved });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });

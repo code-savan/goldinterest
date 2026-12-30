@@ -17,7 +17,7 @@ export function Header({ nav, email }: { nav: NavData; email?: string }) {
   const { count: wishCount, setIsOpen: setWishOpen } = useWishlist();
   const pathname = usePathname();
   const router = useRouter();
-  const [menu, setMenu] = useState<"fashion" | "decor" | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState("");
@@ -32,6 +32,13 @@ export function Header({ nav, email }: { nav: NavData; email?: string }) {
     setMobile(false);
     setSearch(false);
   }
+
+  // The phone menu at the bottom of the screen opens the same panel.
+  useEffect(() => {
+    const show = () => setMobile(true);
+    window.addEventListener("gi:menu", show);
+    return () => window.removeEventListener("gi:menu", show);
+  }, []);
 
   useEffect(() => {
     if (search) input.current?.focus();
@@ -54,7 +61,7 @@ export function Header({ nav, email }: { nav: NavData; email?: string }) {
     };
   }, [mobile, menu, search]);
 
-  const open = (m: "fashion" | "decor") => {
+  const open = (m: string) => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     setMenu(m);
   };
@@ -97,7 +104,7 @@ export function Header({ nav, email }: { nav: NavData; email?: string }) {
           <div className="h-[60px] lg:h-[68px] grid grid-cols-[1fr_auto_1fr] items-center">
             <div className="flex items-center">
               <button type="button" className={`${ICON} lg:hidden`} aria-label="Open menu" aria-expanded={mobile} onClick={() => setMobile(true)}><MenuIcon /></button>
-              <button type="button" className={`${ICON} hidden lg:flex`} aria-label="Search" aria-expanded={search} onClick={() => { setMenu(null); setSearch((v) => !v); }}><SearchIcon /></button>
+              <button type="button" className={ICON} aria-label="Search" aria-expanded={search} onClick={() => { setMenu(null); setSearch((v) => !v); }}><SearchIcon /></button>
             </div>
             <Link href="/" aria-label="Gold Interest home" className="origin-center max-[374px]:scale-90"><Logo /></Link>
             <div className="flex items-center justify-end">
@@ -108,11 +115,11 @@ export function Header({ nav, email }: { nav: NavData; email?: string }) {
           </div>
 
           <nav aria-label="Main" className="hidden lg:flex justify-center gap-9">
-            {nav.fashion.length > 0 && (
-              <button type="button" className={`${TOP} ${menu === "fashion" ? "border-charcoal" : ""}`} aria-expanded={menu === "fashion"} aria-controls="mega" onMouseEnter={() => open("fashion")} onClick={() => setMenu(menu === "fashion" ? null : "fashion")}>
-                Fashion <ChevronIcon className={`transition-transform ${menu === "fashion" ? "rotate-180" : ""}`} />
+            {nav.fashion.map((g) => (
+              <button key={g.href} type="button" className={`${TOP} ${menu === g.href ? "border-charcoal" : ""}`} aria-expanded={menu === g.href} aria-controls="mega" onMouseEnter={() => open(g.href)} onClick={() => setMenu(menu === g.href ? null : g.href)}>
+                {g.women ? "Women’s" : "Unisex"} <ChevronIcon className={`transition-transform ${menu === g.href ? "rotate-180" : ""}`} />
               </button>
-            )}
+            ))}
             {nav.decor.length > 0 && (
               <button type="button" className={`${TOP} ${menu === "decor" ? "border-charcoal" : ""}`} aria-expanded={menu === "decor"} aria-controls="mega" onMouseEnter={() => open("decor")} onClick={() => setMenu(menu === "decor" ? null : "decor")}>
                 Wall Art &amp; Home Décor <ChevronIcon className={`transition-transform ${menu === "decor" ? "rotate-180" : ""}`} />
@@ -125,11 +132,11 @@ export function Header({ nav, email }: { nav: NavData; email?: string }) {
         {menu && (
           <div id="mega" className="hidden lg:block absolute inset-x-0 top-full bg-background border-b border-[#E8E4DE] shadow-[0_16px_32px_-20px_rgba(41,39,37,.35)]" onMouseEnter={() => open(menu)}>
             <div className="mx-auto max-w-[1080px] px-8 py-9 flex justify-center gap-24">
-              {menu === "fashion"
-                ? nav.fashion.map((g) => (
+              {menu !== "decor"
+                ? nav.fashion.filter((g) => g.href === menu).map((g) => (
                     <div key={g.href} className={g.women ? "min-w-[340px]" : "min-w-[200px]"}>
                       <Link href={g.href} onClick={shut} className="font-head text-[17px] font-semibold hover:underline underline-offset-4">{g.title}</Link>
-                      <ul className={`mt-4 grid gap-x-10 gap-y-1 ${g.women ? "grid-cols-2" : ""}`}>
+                      <ul className={`mt-4 grid gap-x-10 gap-y-1 grid-cols-2`}>
                         {g.links.map((l) => (<li key={l.href}><Link href={l.href} onClick={shut} className="block py-1.5 text-[14px] text-muted hover:text-ink">{l.label}</Link></li>))}
                       </ul>
                     </div>
@@ -147,8 +154,8 @@ export function Header({ nav, email }: { nav: NavData; email?: string }) {
         )}
 
         {search && (
-          <div className="hidden lg:block absolute inset-x-0 top-full bg-background border-b border-[#E8E4DE]">
-            <div className="mx-auto max-w-[760px] px-8 py-8">{searchForm("site-search", input)}</div>
+          <div className="absolute inset-x-0 top-full bg-background border-b border-[#E8E4DE]">
+            <div className="mx-auto max-w-[760px] px-4 py-4 lg:px-8 lg:py-8">{searchForm("site-search", input)}</div>
           </div>
         )}
       </header>
@@ -163,7 +170,7 @@ export function Header({ nav, email }: { nav: NavData; email?: string }) {
           </div>
           <div className="flex-1 overflow-y-auto overscroll-contain px-5 pb-10">
             <div className="py-4">{searchForm("mobile-search")}</div>
-            {nav.fashion.map((g) => (<MobileGroup key={g.href} title={g.title} href={g.href} links={g.links} onNav={shut} open={!g.women} />))}
+            {nav.fashion.map((g) => (<MobileGroup key={g.href} title={g.title} href={g.href} links={g.links} onNav={shut} open />))}
             {nav.decor.length > 0 && <MobileGroup title="Wall Art & Home Décor" href="/collections/wall-art" links={nav.decor} onNav={shut} />}
             {extra.map((l) => (<Link key={l.href} href={l.href} onClick={shut} className="flex items-center min-h-[52px] border-b border-[#E8E4DE] font-head font-semibold text-[16px]">{l.label}</Link>))}
             <div className="pt-4 grid">

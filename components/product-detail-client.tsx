@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState, type ReactNode } from "react";
 import { DECOR } from "@/lib/collections";
 import { GARMENTS, materialFor } from "@/lib/garments";
+import { percentOff } from "@/lib/pricing";
 import { money, sizesFor } from "@/lib/product-utils";
 import type { Product } from "@/lib/products";
 import { SHIPPING } from "@/lib/shipping";
@@ -30,7 +31,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const [missing, setMissing] = useState(false);
   const [guide, setGuide] = useState(false);
   const saved = has(product.id);
-  const sale = product.oldPrice != null && product.oldPrice > product.price;
+  const off = percentOff(product), sale = off > 0;
 
   // Show the chosen colour plus the shared views, not every other colour's photo.
   const chosen = product.colors.find((c) => c.name === color);
@@ -61,7 +62,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
       <div className="lg:sticky lg:top-[136px] h-fit min-w-0">
         <h1 className="font-head font-semibold text-[26px] lg:text-[34px] leading-[1.15] tracking-[-0.02em] text-balance">{product.name}</h1>
-        <p className="mt-3 text-[20px]"><span className={`font-semibold ${sale ? "text-[#8a3b32]" : ""}`}>{money(product.price)}</span>{sale && <><span className="sr-only"> was </span><s className="ml-3 text-[16px] text-muted">{money(product.oldPrice!)}</s></>}</p>
+        <p className="mt-3 text-[20px]"><span className={`font-semibold ${sale ? "text-[var(--sale)]" : ""}`}>{money(product.price)}</span>{sale && <><span className="sr-only"> was </span><s className="ml-3 text-[16px] text-muted">{money(product.oldPrice!)}</s><span className="ml-3 align-[2px] bg-sale text-white text-[13px] font-semibold px-1.5 py-0.5">−{off}%</span></>}</p>
         <p className="mt-1 text-[14px] text-muted">{SHIPPING.cost}</p>
 
         {product.colors.length > 0 && (
@@ -86,7 +87,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 return <button key={s} type="button" disabled={!ok} aria-pressed={size === s} onClick={() => { setSize(s); setMissing(false); }} className={`min-w-[56px] h-12 px-3.5 border text-[15px] ${size === s ? "bg-charcoal border-charcoal text-white" : "bg-white border-[#D6CFC6] hover:border-charcoal"} disabled:bg-transparent disabled:text-[#A79D93] disabled:line-through disabled:hover:border-[#D6CFC6]`}>{s}</button>;
               })}
             </div>
-            {missing && !size && <p id="size-error" role="alert" className="mt-2.5 text-[14px] text-[#8a3b32]">Choose a size to add this to your bag.</p>}
+            {missing && !size && <p id="size-error" role="alert" className="mt-2.5 text-[14px] text-[var(--sale)]">Choose a size to add this to your bag.</p>}
             {available.length < everySize.length && <p className="mt-2.5 text-[13px] text-muted">Some sizes are not made in {color}.</p>}
             {garment?.fitNote && <p className="mt-2.5 text-[14px] leading-6 text-muted">{garment.fitNote}</p>}
             {(garment || (isDecor && paperSizes(everySize))) && <button type="button" onClick={() => setGuide(true)} className="mt-1 min-h-11 text-[14px] font-medium underline underline-offset-4">Size guide</button>}

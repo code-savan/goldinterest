@@ -66,7 +66,7 @@ export default async function AdminDashboard() {
         ].map((s) => (
           <Card key={s.label} className="p-4 sm:p-5">
             <div className="text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-[#8A8A90]">{s.label}</div>
-            <div className="font-logo text-[24px] sm:text-[28px] leading-none mt-2 truncate">{s.value}</div>
+            <div className="font-head text-[24px] sm:text-[28px] leading-none mt-2 truncate">{s.value}</div>
           </Card>
         ))}
       </div>

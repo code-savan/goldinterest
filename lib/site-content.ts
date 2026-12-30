@@ -1,7 +1,8 @@
 import { unstable_cache } from "next/cache";
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
-import { SHIPPING } from "@/lib/shipping";
+import { SHIPPING, SHIPS_TO } from "@/lib/shipping";
+import { BRAND } from "@/lib/visuals";
 
 /* ---------- Types ---------- */
 
@@ -52,7 +53,28 @@ export type FooterContent = { blurb: string; bottomNote: string };
 
 export type CategoriesContent = { images: Record<string, string> };
 
+/** A large banner at the top of the home page. */
+export type HomeSlide = {
+  id: string;
+  title: string;
+  text: string;
+  cta: string;
+  href: string;
+  image: string;
+  /** Softer women's styling. */
+  women?: boolean;
+  /** Which part of the picture stays in view on phones. */
+  focus?: string;
+  active: boolean;
+};
+export type HomeContent = { slides: HomeSlide[]; shippingTitle: string; shippingText: string };
+
+/** The discount code shown to every shopper. Blank means no coupon strip. */
+export type OfferContent = { code: string; text: string };
+
 export type SiteContent = {
+  home: HomeContent;
+  offer: OfferContent;
   faq: FaqContent;
   socials: SocialsContent;
   contact: ContactContent;
@@ -78,7 +100,7 @@ export const DEFAULT_FAQ: FaqContent = {
     },
     {
       q: "Where do you ship, and what does it cost?",
-      a: `${SHIPPING.cost}. We ship to the United States, Spain, the rest of the EU, the UK and most other countries. Orders are made after you buy them, which takes ${SHIPPING.production}, and delivery time is added on top.`,
+      a: `${SHIPPING.cost}. We ship to the ${SHIPS_TO}. Orders are made after you buy them, which takes ${SHIPPING.production}, and delivery time is added on top.`,
     },
     {
       q: "How long will my order take?",
@@ -162,7 +184,22 @@ export const DEFAULT_CATEGORIES: CategoriesContent = {
   },
 };
 
+export const DEFAULT_HOME: HomeContent = {
+  slides: [
+    { id: "unisex", title: "Wear what you love", text: "Original graphics across anime, gaming, animals and concept art, on tees, hoodies and sweatshirts.", cta: "Shop Unisex", href: "/collections/unisex", image: BRAND.heroUnisex, focus: "78% 30%", active: true },
+    { id: "women", title: "The Women’s Collection", text: "Relaxed shapes and soft colour for getaways, good mornings and days off.", cta: "Shop Women’s", href: "/collections/women", image: BRAND.heroWomen, women: true, focus: "80% 30%", active: true },
+    { id: "new", title: "New arrivals", text: "The latest pieces to join the store, all in one place.", cta: "Shop new arrivals", href: "/collections/new-arrivals", image: BRAND.heroNew, focus: "78% 30%", active: true },
+    { id: "decor", title: "Art for your space", text: "Wallpapers, printable posters and framed wall art for the rooms you live in.", cta: "Shop wall art and décor", href: "/collections/wall-art", image: "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6", active: true },
+  ],
+  shippingTitle: "Free shipping on every order",
+  shippingText: `To the ${SHIPS_TO}. No minimum.`,
+};
+
+export const DEFAULT_OFFER: OfferContent = { code: "", text: "" };
+
 export const DEFAULT_CONTENT: SiteContent = {
+  home: DEFAULT_HOME,
+  offer: DEFAULT_OFFER,
   faq: DEFAULT_FAQ,
   socials: DEFAULT_SOCIALS,
   contact: DEFAULT_CONTACT,
@@ -192,6 +229,7 @@ function clean(c: SiteContent): SiteContent {
   const outdated = items.some((i) => STALE.test(i.a));
   return {
     ...c,
+    home: { ...c.home, slides: Array.isArray(c.home.slides) && c.home.slides.length ? c.home.slides : DEFAULT_HOME.slides },
     faq: { ...keepFresh(c.faq, DEFAULT_FAQ), items: outdated || items.length === 0 ? DEFAULT_FAQ.items : items },
     contact: { ...c.contact, address: "" },
     sections: keepFresh(c.sections, DEFAULT_SECTIONS),
@@ -226,6 +264,6 @@ const getCachedContent = unstable_cache(
       return DEFAULT_CONTENT;
     }
   },
-  ["site-content-v2"],
+  ["site-content-v3"],
   { tags: ["site-content"], revalidate: 300 }
 );

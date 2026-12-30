@@ -1,5 +1,6 @@
 "use client";
 
+import { COUPON_KEY } from "@/components/coupon-strip";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/cart-context";
@@ -56,6 +57,11 @@ export default function CheckoutPage() {
       setPromoMsg("Could not check that code. Try again.");
     }
   };
+
+  // A code saved from the shop is filled in here.
+  useEffect(() => {
+    try { const c = localStorage.getItem(COUPON_KEY); if (c) setPromoInput(c); } catch {}
+  }, []);
 
   useEffect(() => {
     if (debounce.current) clearTimeout(debounce.current);
@@ -165,7 +171,7 @@ export default function CheckoutPage() {
               </button>
             </div>
             <p role="status" className={`mt-2 text-sm ${promo ? "text-[#2f5a38]" : "text-[#8f2d22]"}`}>{promoState !== "checking" && promoMsg}</p>
-            {promo && <button type="button" onClick={() => { setPromo(null); setPromoInput(""); setPromoMsg(""); }} className="h-11 text-sm underline underline-offset-4">Remove code</button>}
+            {promo && <button type="button" onClick={() => { setPromo(null); setPromoInput(""); setPromoMsg(""); try { localStorage.removeItem(COUPON_KEY); } catch {} }} className="h-11 text-sm underline underline-offset-4">Remove code</button>}
           </div>
 
           <div>

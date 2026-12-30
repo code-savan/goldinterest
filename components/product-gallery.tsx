@@ -88,7 +88,7 @@ export function ProductGallery({ images, alt, badge, colorImage }: ProductGaller
         <button
           type="button"
           onClick={openLightbox}
-          className="block w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171717] focus-visible:ring-inset"
+          className="block w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-[#231B1C] focus-visible:ring-inset"
           aria-label={`Open image ${index + 1} of ${count} full screen`}
         >
           <img
@@ -147,7 +147,7 @@ export function ProductGallery({ images, alt, badge, colorImage }: ProductGaller
               aria-pressed={index === i}
               aria-label={`Show image ${i + 1} of ${count}`}
               className={`relative w-20 h-20 shrink-0 snap-start overflow-hidden border-2 transition-opacity ${
-                index === i ? "border-[#171717]" : "border-transparent opacity-70 hover:opacity-100"
+                index === i ? "border-[#231B1C]" : "border-transparent opacity-70 hover:opacity-100"
               }`}
             >
               <img src={img} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" draggable={false} />

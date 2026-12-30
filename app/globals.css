@@ -1,16 +1,21 @@
 @import "tailwindcss";
 
 :root {
-  --background: #F8F7F4;
-  --foreground: #171717;
+  --background: #FCFAF7;
+  --foreground: #231B1C;
   --gold: #B59A68;
   --gold-dark: #8C6A2F;
   --gold-light: #F5E6C8;
-  --stone: #F1EEE9;
+  --stone: #F4EFEA;
   --border: #E8E4DE;
   --muted: #6A625C;
   --taupe: #B7A69A;
-  --charcoal: #292725;
+  --charcoal: #3A2A2C;
+  --sale: #B93A32;
+  --blush-soft: #F9E8E2;
+  --sage: #DFE6D8;
+  --sand: #F2E4CF;
+  --sky: #D9E5EC;
   /* Women's Collection */
   --w-ivory: #F6EDE9;
   --w-rose: #E8C9C5;
@@ -27,12 +32,16 @@
   --color-gold-light: var(--gold-light);
   --color-stone: var(--stone);
   --color-border: var(--border);
-  --font-logo: var(--font-cormorant);
   --font-sans: var(--font-inter);
   --font-head: var(--font-manrope);
   --font-editorial: var(--font-playfair);
   --color-taupe: var(--taupe);
   --color-charcoal: var(--charcoal);
+  --color-sale: var(--sale);
+  --color-blush-soft: var(--blush-soft);
+  --color-sage: var(--sage);
+  --color-sand: var(--sand);
+  --color-sky: var(--sky);
   --color-ink: var(--foreground);
   --color-muted: var(--muted);
   --color-ivory: var(--w-ivory);
@@ -55,6 +64,7 @@ button,
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 120px;
+  overscroll-behavior-y: none;
   -webkit-text-size-adjust: 100%;
 }
 

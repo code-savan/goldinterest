@@ -54,6 +54,12 @@ const PALETTE: Record<GarmentKey, Record<string, [hex: string, from: string, to:
     Storm: ["#746e72", "S", "2XL"],
     "Military Green": ["#6a6c54", "S", "2XL"],
   },
+  "womens-racerback-tank": {
+    White: ["#ffffff", "XS", "2XL"],
+    "Heather Gray": ["#ededed", "XS", "2XL"],
+    Cancun: ["#c2faf9", "XS", "2XL"],
+    "Light Orange": ["#ff9967", "XS", "2XL"],
+  },
   "everyday-tote": {},
 };
 
@@ -63,6 +69,7 @@ const CATEGORY: Record<GarmentKey, Category> = {
   "essential-sweatshirt": "sweatshirts",
   "womens-relaxed-tee": "tee-shirts",
   "womens-cropped-hoodie": "hoodies",
+  "womens-racerback-tank": "tank-tops",
   "everyday-tote": "tote-bags",
 };
 
@@ -73,6 +80,7 @@ const PRICE: Record<GarmentKey, number> = {
   "essential-sweatshirt": 58,
   "womens-relaxed-tee": 34,
   "womens-cropped-hoodie": 68,
+  "womens-racerback-tank": 30,
   "everyday-tote": 34,
 };
 
@@ -113,6 +121,12 @@ export const LAUNCH: Piece[] = [
   { slug: "weekend-mood-graphic-sweatshirt", name: "Weekend Mood Graphic Sweatshirt", art: "weekend-mood", garment: "essential-sweatshirt", colors: ["Black", "Navy Blazer", "Vintage Black"], collections: ["women", "off-duty"], description: "Relaxed lettering with a slow sun behind it. Made for plans that start after noon." },
   { slug: "everyday-essentials-hoodie", name: "Everyday Essentials Hoodie", art: "everyday-essentials", garment: "premium-hoodie", colors: ["Light Pink", "Bone", "Dusty Rose"], collections: ["women", "off-duty", "getaway"], description: "Keys, sunglasses, coffee, lip balm. A tidy line-drawn list of what you actually need." },
   { slug: "staying-in-tote-bag", name: "Staying In Tote Bag", art: "staying-in", garment: "everyday-tote", colors: [], collections: ["women", "off-duty"], description: "A calm check with one well-placed line of type. Goes with everything, including nothing planned." },
+  { slug: "salt-and-sunshine-racerback-tank", name: "Salt & Sunshine Racerback Tank", art: "salt-and-sunshine", garment: "womens-racerback-tank", colors: ["White", "Cancun"], collections: ["women", "off-duty", "getaway"], description: "A low sun over three lines of sea. Apply generously, all summer." },
+  { slug: "fresh-squeezed-racerback-tank", name: "Fresh Squeezed Racerback Tank", art: "fresh-squeezed", garment: "womens-racerback-tank", colors: ["White", "Heather Gray"], collections: ["women", "off-duty"], description: "Orange, grapefruit and lemon, sliced and stacked. Bright enough to wear with anything plain." },
+  { slug: "pool-hours-racerback-tank", name: "Pool Hours Racerback Tank", art: "pool-hours", garment: "womens-racerback-tank", colors: ["White", "Light Orange", "Cancun"], collections: ["women", "getaway", "off-duty"], description: "A poolside sign with very generous opening times." },
+  { slug: "love-letter-racerback-tank", name: "Love Letter Racerback Tank", art: "love-letter", garment: "womens-racerback-tank", colors: ["White", "Heather Gray"], collections: ["women", "self-love"], description: "A sealed envelope and a note to yourself: look how far you have come." },
+  { slug: "long-lunch-club-graphic-t-shirt", name: "Long Lunch Club Graphic T-Shirt", art: "long-lunch", garment: "womens-relaxed-tee", colors: ["White", "Natural", "Pink"], collections: ["women", "off-duty", "getaway"], description: "A striped parasol, a small table and a bowl of olives. Members are never in a hurry." },
+  { slug: "lemon-grove-tote-bag", name: "Lemon Grove Tote Bag", art: "lemon-grove", garment: "everyday-tote", colors: [], collections: ["women", "off-duty", "getaway"], description: "Lemons and leaves printed edge to edge on a warm cream ground." },
 ];
 
 export const colorSlug = (c: string) => c.toLowerCase().replace(/[^a-z0-9]+/g, "-");

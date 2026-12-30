@@ -1,24 +1,39 @@
-export function Logo({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
+/**
+ * Gold Interest marks. The G is an open ring and the I stands in its opening.
+ * "ring" is the one in use; "tile" and "word" are the alternatives shown to the owner.
+ */
+export type LogoStyle = "ring" | "tile" | "word";
+export const LOGO: LogoStyle = "ring";
+
+export function LogoMark({ className = "w-8 h-8", onDark = false, style = LOGO }: { className?: string; onDark?: boolean; style?: LogoStyle }) {
+  const ink = onDark ? "#FFFFFF" : "#3A2A2C";
+  if (style === "tile")
+    return (
+      <svg viewBox="0 0 48 48" className={className} aria-hidden>
+        <rect width="48" height="48" rx="14" fill="#EFD3CB" />
+        <g fill="none" stroke="#3A2A2C" strokeWidth="4.4" strokeLinecap="round">
+          <circle cx="19" cy="22" r="7.8" /><path d="M26.800 14.500v17.500a7.800 7.800 0 0 1-14.600 3.800" /><path d="M36 22v14.500" />
+        </g>
+        <circle cx="36" cy="13.800" r="3" fill="#B98A3E" />
+      </svg>
+    );
   return (
-    <div className={`flex items-center gap-3 ${className}`}>
-      <div className="w-9 h-9 rounded-full border border-[#C9A96E] flex items-center justify-center bg-[#0A0A0A] shrink-0">
-        <span className="font-logo text-[14px] tracking-[0.12em] text-[#C9A96E] font-light">G</span>
-        <span className="font-logo text-[10px] tracking-[0.12em] text-white -ml-[1px] mt-[1px]">I</span>
-      </div>
-      <div className="leading-none">
-        <div className={`font-logo text-[17px] tracking-[0.18em] font-light uppercase ${onDark ? "text-white" : "text-[#0A0A0A]"}`}>
-          Gold <span className="font-normal">Interest</span>
-        </div>
-        <div className={`text-[9px] tracking-[0.28em] uppercase mt-[1px] ${onDark ? "text-[#C9A96E]" : "text-[#8C6A2F]"}`}>Est. 2024</div>
-      </div>
-    </div>
+    <svg viewBox="0 0 48 48" className={className} aria-hidden>
+      <path d="M36.300 11.100A18 18 0 1 0 36.300 36.900" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" />
+      <path d="M36.300 22.500v14.400M26 24h10.300" fill="none" stroke={ink} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="36.300" cy="11.100" r="3.900" fill="#C79A4B" />
+    </svg>
   );
 }
 
-export function LogoMark({ className = "" }: { className?: string }) {
+export function Logo({ className = "", onDark = false, style = LOGO }: { className?: string; onDark?: boolean; style?: LogoStyle }) {
+  const text = onDark ? "text-white" : "text-cocoa";
+  if (style === "word")
+    return <span className={`font-editorial text-[23px] leading-none tracking-[-0.01em] whitespace-nowrap ${text} ${className}`}>gold <em>interest</em></span>;
   return (
-    <div className={`w-9 h-9 rounded-full border border-[#C9A96E] flex items-center justify-center bg-[#0A0A0A] ${className}`}>
-      <span className="font-logo text-[13px] tracking-widest text-[#C9A96E]">GI</span>
-    </div>
+    <span className={`inline-flex items-center gap-2 ${className}`}>
+      <LogoMark onDark={onDark} style={style} />
+      <span className={`font-head font-bold text-[17px] lg:text-[19px] leading-none tracking-[-0.03em] whitespace-nowrap ${text}`}>Gold Interest</span>
+    </span>
   );
 }

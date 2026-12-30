@@ -55,7 +55,7 @@ function SuccessInner() {
     <div className="mx-auto max-w-[700px] px-6 lg:px-8 py-16 text-center">
       {paid ? (
         <>
-          <div className="w-12 h-12 mx-auto rounded-full bg-[#292725] flex items-center justify-center text-white text-xl">✓</div>
+          <div className="w-12 h-12 mx-auto rounded-full bg-[#3A2A2C] flex items-center justify-center text-white text-xl">✓</div>
           <h1 className="font-head text-3xl font-semibold tracking-tight mt-4">Order confirmed</h1>
           <p className="text-base leading-7 text-[#6A625C] mt-3 max-w-[480px] mx-auto">
             Thank you. Your payment{total ? ` of $${total}` : ""} went through. Your receipt comes by email.
@@ -79,7 +79,7 @@ function SuccessInner() {
       ) : (
         <>
           <div className="w-12 h-12 mx-auto rounded-full border border-[#E8E4DE] flex items-center justify-center">
-            <span className="w-4 h-4 rounded-full border-2 border-[#292725] border-t-transparent animate-spin" />
+            <span className="w-4 h-4 rounded-full border-2 border-[#3A2A2C] border-t-transparent animate-spin" />
           </div>
           <h1 className="font-head text-3xl font-semibold tracking-tight mt-4">Confirming your payment</h1>
           <p className="text-base leading-7 text-[#6A625C] mt-3 max-w-[480px] mx-auto">

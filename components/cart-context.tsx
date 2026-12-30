@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from "react";
 import type { Product } from "@/lib/products";
 import { trackWhop } from "./whop-pixel";
 
@@ -28,10 +28,15 @@ const LEGACY_CART_KEY = "goldlifestyle-cart";
 
 const CartContext = createContext<CartContextType | null>(null);
 
-export function CartProvider({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<CartItem[]>([]);
+export function CartProvider({ children, prices }: { children: ReactNode; prices?: Record<string, [number, number | null]> }) {
+  const [stored, setItems] = useState<CartItem[]>([]);
   const [isOpen, setIsOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
+  // A price the owner has changed since the item went in the bag is shown as it is now.
+  const items = useMemo(() => stored.map((i) => {
+    const now = prices?.[i.product.id];
+    return now ? { ...i, product: { ...i.product, price: now[0], oldPrice: now[1] ?? undefined } } : i;
+  }), [stored, prices]);
 
   useEffect(() => {
     const saved = localStorage.getItem(CART_KEY) ?? localStorage.getItem(LEGACY_CART_KEY);

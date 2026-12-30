@@ -12,7 +12,7 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end sm:justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
       <div className="min-w-0">
-        <h1 className="font-logo text-[26px] sm:text-[30px] lg:text-[34px] leading-tight sm:leading-none font-light tracking-tight">{title}</h1>
+        <h1 className="font-head text-[26px] sm:text-[30px] lg:text-[34px] leading-tight sm:leading-none font-light tracking-tight">{title}</h1>
         {sub && <p className="text-[13px] text-[#6E6E73] mt-1.5 sm:mt-2 leading-5">{sub}</p>}
       </div>
       {action && <div className="w-full sm:w-auto shrink-0">{action}</div>}
@@ -71,3 +71,17 @@ export function StatusBadge({ status }: { status: string }) {
     </span>
   );
 }
+
+/** Like Field, for a set of buttons. A label there would press the first button on any tap. */
+export function Group({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label}>
+      <div className="text-[11px] tracking-[0.14em] uppercase font-medium text-[#6E6E73]">{label}</div>
+      {hint && <p className="mt-1 text-[12px] leading-5 text-[#6E6E73]">{hint}</p>}
+      <div className="mt-2">{children}</div>
+    </div>
+  );
+}
+
+export const chipCls = (on: boolean) =>
+  `min-h-[44px] px-4 text-[13px] font-medium rounded-xl border transition-colors ${on ? "bg-[#131315] text-white border-[#131315]" : "bg-white border-black/10 hover:border-[#131315]"}`;

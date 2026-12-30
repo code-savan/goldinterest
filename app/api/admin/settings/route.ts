@@ -1,4 +1,4 @@
-import { revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { settings } from "@/db/schema";
 import { getSettings, requireDb } from "@/lib/store";
@@ -50,7 +50,8 @@ export async function PUT(req: Request) {
           heroImages: heroImages ?? DEFAULT_HERO_IMAGES,
         },
       });
-    revalidateTag("store-settings", "max");
+    revalidateTag("store-settings", { expire: 0 });
+    revalidatePath("/", "layout");
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 500 });

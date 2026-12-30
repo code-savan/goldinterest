@@ -1,30 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Cormorant_Garamond, Inter, Manrope, Playfair_Display } from "next/font/google";
+import { Inter, Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/components/cart-context";
 import { WishlistProvider } from "@/components/wishlist-context";
 import { ToastProvider } from "@/components/toast";
 import { AnnouncementBar } from "@/components/announcement-bar";
+import { BottomNav } from "@/components/bottom-nav";
+import { CouponStrip } from "@/components/coupon-strip";
 import { Header } from "@/components/header";
 import { DeferredDrawers } from "@/components/deferred-drawers";
 import { Footer } from "@/components/footer";
 import { PageTransition } from "@/components/page-transition";
 import { WhopLoader } from "@/components/whop-loader";
-import { getBestsellerIds, getProducts, getSettings } from "@/lib/store";
+import { getBestsellerIds, getProducts, getPublicOffer, getSettings } from "@/lib/store";
 import { buildNav } from "@/lib/collections";
 import { getSiteContent } from "@/lib/site-content";
 import { headers } from "next/headers";
 
-// Cormorant is used by the logo only.
-const cormorant = Cormorant_Garamond({ subsets: ["latin"], variable: "--font-cormorant", weight: ["300", "400"], display: "swap" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
 // Editorial accent for selected Women's headings.
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair", style: ["normal", "italic"], display: "swap", preload: false });
-const fonts = `${cormorant.variable} ${inter.variable} ${manrope.variable} ${playfair.variable}`;
+const fonts = `${inter.variable} ${manrope.variable} ${playfair.variable}`;
 
 export const viewport: Viewport = {
-  themeColor: "#292725",
+  themeColor: "#3A2A2C",
   viewportFit: "cover",
   width: "device-width",
   initialScale: 1,
@@ -77,7 +77,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     );
   }
 
-  const [settings, content, all, best] = await Promise.all([getSettings(), getSiteContent(), getProducts(true), getBestsellerIds()]);
+  const [settings, content, all, best, offer] = await Promise.all([getSettings(), getSiteContent(), getProducts(true), getBestsellerIds(), getPublicOffer()]);
+  // Bags are kept on the shopper's phone, so today's prices are handed over on every visit.
+  const prices = Object.fromEntries(all.map((p) => [p.id, [p.price, p.oldPrice ?? null] as [number, number | null]]));
   const nav = buildNav(all, best);
   return (
     <html lang="en" className={`${fonts} h-full antialiased`}>
@@ -85,19 +87,21 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preconnect" href="https://images.unsplash.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
       </head>
-      <body className="min-h-full flex flex-col bg-[#F8F7F4]">
+      <body className="min-h-full flex flex-col bg-background">
         <WhopLoader />
         <ToastProvider>
-          <CartProvider>
+          <CartProvider prices={prices}>
             <WishlistProvider>
               <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:z-[80] focus:top-2 focus:left-2 focus:bg-white focus:px-4 focus:py-3">Skip to content</a>
               <AnnouncementBar text={settings.announcement} />
               <Header nav={nav} email={content.contact.email} />
+              {offer && <CouponStrip offer={offer} />}
               <DeferredDrawers />
               <main id="main" className="flex-1">
                 <PageTransition>{children}</PageTransition>
               </main>
               <Footer nav={nav} />
+              <BottomNav />
             </WishlistProvider>
           </CartProvider>
         </ToastProvider>

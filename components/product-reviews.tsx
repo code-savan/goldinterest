@@ -14,7 +14,7 @@ type Review = {
 
 function Stars({ value, size = "text-[15px]" }: { value: number; size?: string }) {
   return (
-    <span className={`${size} tracking-[0.1em] text-[#B59A68]`} aria-label={`${value} out of 5 stars`}>
+    <span className={`${size} tracking-[0.1em] text-[#C79A4B]`} aria-label={`${value} out of 5 stars`}>
       {"★".repeat(value)}
       <span className="text-[#D8D3C8]">{"★".repeat(Math.max(0, 5 - value))}</span>
     </span>
@@ -124,7 +124,7 @@ export function ProductReviews({ productId, productName }: { productId: string; 
                   type="button"
                   onClick={() => setRating(n)}
                   aria-label={`${n} star${n === 1 ? "" : "s"}`}
-                  className={`w-11 h-11 text-[22px] transition-transform ${n <= rating ? "text-[#B59A68] scale-110" : "text-[#D8D3C8]"}`}
+                  className={`w-11 h-11 text-[22px] transition-transform ${n <= rating ? "text-[#C79A4B] scale-110" : "text-[#D8D3C8]"}`}
                 >
                   ★
                 </button>

@@ -5,7 +5,7 @@ export type CollectionSlug =
   | "women" | "getaway" | "self-love" | "off-duty";
 
 export const DECOR: Category[] = ["wallpaper-packs", "printable-posters", "frame-wall-art"];
-export const FASHION: Category[] = ["tee-shirts", "hoodies", "sweatshirts", "tote-bags"];
+export const FASHION: Category[] = ["tee-shirts", "hoodies", "sweatshirts", "tank-tops", "tote-bags"];
 
 export type CollectionInfo = {
   slug: string;
@@ -29,7 +29,7 @@ export const COLLECTIONS: Record<string, CollectionInfo> = {
   women: { slug: "women", title: "Women's Collection", label: "Women's", blurb: "Relaxed shapes, soft colour and graphics worth getting dressed for.", women: true },
   getaway: { slug: "getaway", title: "The Getaway Edit", label: "The Getaway Edit", blurb: "Beach days, long weekends and being happily out of office.", women: true, parent: WOMEN },
   "self-love": { slug: "self-love", title: "The Self-Love Edit", label: "The Self-Love Edit", blurb: "Matcha, good intentions and a little more confidence.", women: true, parent: WOMEN },
-  "off-duty": { slug: "off-duty", title: "The Off-Duty Edit", label: "The Off-Duty Edit", blurb: "Coffee runs, slow Sundays and easy everyday layers.", women: true, parent: WOMEN },
+  "off-duty": { slug: "off-duty", title: "The Off-Duty Edit", label: "The Off-Duty Edit", blurb: "Summer days, holiday moods and nothing on the calendar.", women: true, parent: WOMEN },
   "wall-art": { slug: "wall-art", title: "Wall Art & Home Décor", label: "Wall Art & Home Décor", blurb: "Wallpapers, printable posters and framed wall art for the rooms you live in." },
   "new-arrivals": { slug: "new-arrivals", title: "New Arrivals", label: "New Arrivals", blurb: "The latest pieces to join the store." },
   bestsellers: { slug: "bestsellers", title: "Bestsellers", label: "Bestsellers", blurb: "The pieces our customers order most." },
@@ -81,7 +81,7 @@ export function buildNav(all: Product[], bestsellerIds: string[]): NavData {
   const has = (slug: string) => productsIn(slug, all, bestsellerIds).length > 0;
   const link = (slug: string): NavLink => ({ label: COLLECTIONS[slug].label, href: `/collections/${slug}` });
   const women = productsIn("women", all);
-  const types: [Category, string][] = [["tee-shirts", "T-Shirts"], ["hoodies", "Hoodies"], ["sweatshirts", "Sweatshirts"], ["tote-bags", "Tote Bags"]];
+  const types: [Category, string][] = [["tee-shirts", "T-Shirts"], ["hoodies", "Hoodies"], ["sweatshirts", "Sweatshirts"], ["tank-tops", "Tank Tops"], ["tote-bags", "Tote Bags"]];
   const fashion: NavGroup[] = [];
   if (has("unisex")) fashion.push({ title: "Unisex Collection", href: "/collections/unisex", links: INTERESTS.filter(has).map(link) });
   if (women.length)

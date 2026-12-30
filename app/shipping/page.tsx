@@ -20,7 +20,7 @@ export default async function ShippingPage() {
       </section>
       <section>
         <h2>Where we ship</h2>
-        <p>We ship to the United States, Spain, the rest of the EU, the United Kingdom, Canada and most other countries. If yours is not listed at checkout, choose Other or email us first.</p>
+        <p>We ship to the United States, the UK, Canada and the rest of the world. If yours is not listed at checkout, choose Other or email us first.</p>
       </section>
       <section>
         <h2>Delivery times</h2>

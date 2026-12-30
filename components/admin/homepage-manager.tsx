@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { BannerEditor } from "@/components/admin/banner-editor";
 import { Card, Field, GhostButton, PageTitle, PrimaryButton, inputCls } from "@/components/admin/ui";
 import { categories } from "@/lib/products";
 import {
   DEFAULT_CATEGORIES,
-  type SectionsContent,
   type SiteContent,
   type SocialLink,
   type SocialNetwork,
@@ -25,16 +25,6 @@ type S = {
 };
 
 const NETWORKS: SocialNetwork[] = ["instagram", "tiktok", "pinterest", "facebook", "youtube", "x"];
-
-const HERO_IMAGE_FIELDS: { key: string; label: string; hint: string }[] = [
-  { key: "avatar1", label: "Review face 1", hint: "Tiny circle, square photo" },
-  { key: "avatar2", label: "Review face 2", hint: "Tiny circle, square photo" },
-  { key: "avatar3", label: "Review face 3", hint: "Tiny circle, square photo" },
-  { key: "cardWallpaper", label: "Desktop floating card (wallpaper)", hint: "Portrait, ~240px wide" },
-  { key: "cardApparel", label: "Desktop floating card (apparel)", hint: "Portrait, ~220px wide" },
-  { key: "mobileCard1", label: "Mobile bestseller card", hint: "Square-ish, small" },
-  { key: "mobileCard2", label: "Mobile hoodie card", hint: "Portrait, small" },
-];
 
 /** URL + upload + live preview for one editable image. */
 function ImageField({
@@ -93,63 +83,6 @@ function ImageField({
   );
 }
 
-const SECTION_GROUPS: { key: string; title: string; fields: { key: keyof SectionsContent; label: string }[] }[] = [
-  {
-    key: "categories",
-    title: "Shop by category",
-    fields: [
-      { key: "categoriesKicker", label: "Kicker" },
-      { key: "categoriesTitleA", label: "Title line 1" },
-      { key: "categoriesTitleAccent", label: "Title accent" },
-      { key: "categoriesTitleB", label: "Title line 3" },
-      { key: "categoriesSub", label: "Subtitle" },
-    ],
-  },
-  {
-    key: "featured",
-    title: "Featured collection",
-    fields: [
-      { key: "featuredKicker", label: "Kicker" },
-      { key: "featuredTitleA", label: "Title line 1" },
-      { key: "featuredTitleAccent", label: "Title accent" },
-      { key: "featuredTitleB", label: "Title line 3" },
-      { key: "featuredSub", label: "Subtitle" },
-    ],
-  },
-  {
-    key: "wallpapers",
-    title: "Wallpapers editorial",
-    fields: [
-      { key: "wallpapersKicker", label: "Kicker" },
-      { key: "wallpapersTitleA", label: "Title line 1" },
-      { key: "wallpapersTitleAccent", label: "Title accent" },
-      { key: "wallpapersTitleB", label: "Title line 3" },
-      { key: "wallpapersSub", label: "Subtitle" },
-    ],
-  },
-  {
-    key: "apparel",
-    title: "Apparel editorial",
-    fields: [
-      { key: "apparelKicker", label: "Kicker" },
-      { key: "apparelTitleA", label: "Title line 1" },
-      { key: "apparelTitleAccent", label: "Title accent" },
-      { key: "apparelTitleB", label: "Title line 3" },
-      { key: "apparelSub", label: "Subtitle" },
-    ],
-  },
-  {
-    key: "visit",
-    title: "Visit shop block",
-    fields: [
-      { key: "visitKicker", label: "Kicker" },
-      { key: "visitTitleA", label: "Title line 1" },
-      { key: "visitTitleAccent", label: "Title accent" },
-      { key: "visitSub", label: "Subtitle (follows the featured count)" },
-    ],
-  },
-];
-
 export function HomepageManager({
   initialSettings,
   products,
@@ -169,9 +102,6 @@ export function HomepageManager({
       images: { ...DEFAULT_CATEGORIES.images, ...(initialContent.categories?.images ?? {}) },
     },
   }));
-  const [contentSaving, setContentSaving] = useState(false);
-  const [contentMsg, setContentMsg] = useState("");
-  const [heroUploading, setHeroUploading] = useState(false);
   const [catUploading, setCatUploading] = useState(false);
 
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
@@ -191,14 +121,13 @@ export function HomepageManager({
   const save = async () => {
     setSaving(true);
     setMsg("");
-    const res = await fetch("/api/admin/settings", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(s),
-    });
-    const data = await res.json().catch(() => ({}));
+    const put = (url: string, body: unknown) => fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    // The coupon strip belongs to Discounts, so it is never saved from here.
+    const { offer: _offer, ...page } = content;
+    const replies = await Promise.all([put("/api/admin/settings", s), put("/api/admin/content", page)]);
+    const bad = replies.find((r) => !r.ok);
     setSaving(false);
-    setMsg(res.ok ? "Saved. The homepage updates instantly." : data.error || "Save failed.");
+    setMsg(bad ? (await bad.json().catch(() => ({}))).error || "That didn't save. Try again." : "Saved. The shop is up to date.");
   };
 
   const uploadImage = async (file: File): Promise<string> => {
@@ -209,32 +138,6 @@ export function HomepageManager({
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.error || "Upload failed. Paste an image URL instead.");
     return data.url as string;
-  };
-
-  const uploadHero = async (file: File) => {
-    setHeroUploading(true);
-    try {
-      const url = await uploadImage(file);
-      setS({ ...s, heroImage: url });
-      setMsg("");
-    } catch (e) {
-      setMsg(e instanceof Error ? e.message : "Upload failed. Paste an image URL instead.");
-    } finally {
-      setHeroUploading(false);
-    }
-  };
-
-  const saveContent = async () => {
-    setContentSaving(true);
-    setContentMsg("");
-    const res = await fetch("/api/admin/content", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(content),
-    });
-    const data = await res.json().catch(() => ({}));
-    setContentSaving(false);
-    setContentMsg(res.ok ? `Saved ${(data.saved as string[]).join(", ")}. Live within a minute.` : data.error || "Save failed.");
   };
 
   const setCategoryImage = (id: string, url: string) => {
@@ -249,9 +152,9 @@ export function HomepageManager({
     try {
       const url = await uploadImage(file);
       setCategoryImage(id, url);
-      setContentMsg("");
+      setMsg("");
     } catch (e) {
-      setContentMsg(e instanceof Error ? e.message : "Upload failed. Paste an image URL instead.");
+      setMsg(e instanceof Error ? e.message : "Upload failed. Paste an image URL instead.");
     } finally {
       setCatUploading(false);
     }
@@ -278,8 +181,8 @@ export function HomepageManager({
       {msg && <div className="mb-4 text-[12px] bg-white border border-black/10 px-3 py-2">{msg}</div>}
 
       <Card className="p-5 mb-4">
-        <div className="text-[11px] tracking-[0.16em] uppercase font-medium mb-1">Featured section</div>
-        <p className="text-[12px] text-[#6E6E73] mb-4">These products show first on the homepage, in this order.</p>
+        <div className="text-[11px] tracking-[0.16em] uppercase font-medium mb-1">Featured wall art</div>
+        <p className="text-[12px] text-[#6E6E73] mb-4">These show first in the wall art row on the home page, in this order.</p>
         <div className="space-y-2">
           {s.featuredIds.length === 0 && <div className="text-[13px] text-[#8A8A90]">No featured products yet. Search below to add some.</div>}
           {s.featuredIds.map((id, i) => {
@@ -327,97 +230,15 @@ export function HomepageManager({
         </Field>
       </Card>
 
-      <Card className="p-5 mb-8">
-        <div className="text-[11px] tracking-[0.16em] uppercase font-medium mb-4">Hero</div>
-        <div className="space-y-4">
-          <Field label="Kicker">
-            <input value={s.heroKicker} onChange={(e) => setS({ ...s, heroKicker: e.target.value })} className={inputCls} />
-          </Field>
-          <div className="grid sm:grid-cols-3 gap-4">
-            <Field label="Title line 1">
-              <input value={s.heroTitleTop} onChange={(e) => setS({ ...s, heroTitleTop: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Title accent">
-              <input value={s.heroTitleAccent} onChange={(e) => setS({ ...s, heroTitleAccent: e.target.value })} className={inputCls} />
-            </Field>
-            <Field label="Title line 3">
-              <input value={s.heroTitleBottom} onChange={(e) => setS({ ...s, heroTitleBottom: e.target.value })} className={inputCls} />
-            </Field>
-          </div>
-          <Field label="Subtitle">
-            <textarea value={s.heroSubtitle} onChange={(e) => setS({ ...s, heroSubtitle: e.target.value })} rows={3} className={inputCls} />
-          </Field>
-          <Field label="Background image">
-            {s.heroImage.trim() !== "" && (
-              <div className="relative mb-2 overflow-hidden rounded-xl border border-black/10 aspect-[16/9] bg-black/[0.03]">
-                <img src={s.heroImage} alt="Hero background preview" className="w-full h-full object-cover" />
-              </div>
-            )}
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                value={s.heroImage}
-                onChange={(e) => setS({ ...s, heroImage: e.target.value })}
-                placeholder="Image URL, or upload below"
-                inputMode="url"
-                className={`${inputCls} flex-1`}
-              />
-              <label className={`inline-flex items-center justify-center text-center min-h-[44px] border border-[#131315] rounded-xl px-5 py-2.5 text-[11px] tracking-[0.14em] uppercase font-medium cursor-pointer hover:bg-[#131315] hover:text-white transition-colors ${heroUploading ? "opacity-60 pointer-events-none" : ""}`}>
-                {heroUploading ? "Uploading" : "Upload"}
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    e.target.value = "";
-                    if (f) uploadHero(f);
-                  }}
-                />
-              </label>
-            </div>
-            <p className="text-[11px] text-[#8A8A90] mt-1">Wide landscape photo works best. Leave empty to use the default.</p>
-          </Field>
-          <div>
-            <div className="text-[11px] tracking-[0.1em] uppercase text-[#8A8A90] mb-2">Section images (faces, floating cards, mobile previews)</div>
-            <div className="space-y-2">
-              {HERO_IMAGE_FIELDS.map((f) => (
-                <ImageField
-                  key={f.key}
-                  label={f.label}
-                  hint={f.hint}
-                  value={s.heroImages[f.key] ?? ""}
-                  onChange={(url) => setS({ ...s, heroImages: { ...s.heroImages, [f.key]: url } })}
-                  uploading={heroUploading}
-                  onUpload={async (file) => {
-                    setHeroUploading(true);
-                    try {
-                      const url = await uploadImage(file);
-                      setS((prev) => ({ ...prev, heroImages: { ...prev.heroImages, [f.key]: url } }));
-                      setMsg("");
-                    } catch (e) {
-                      setMsg(e instanceof Error ? e.message : "Upload failed. Paste an image URL instead.");
-                    } finally {
-                      setHeroUploading(false);
-                    }
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </Card>
+      <BannerEditor home={content.home} onChange={(home) => setContent((c) => ({ ...c, home }))} uploadImage={uploadImage} />
 
       {/* ---------- Page content (FAQ, socials, contact, headings, footer) ---------- */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4">
         <div>
-          <h2 className="font-logo text-[22px] sm:text-[24px] leading-none font-light tracking-tight">Page content</h2>
-          <p className="text-[13px] text-[#6E6E73] mt-1.5">FAQ, socials, contact details, headings and footer.</p>
-        </div>
-        <div className="w-full sm:w-auto shrink-0">
-          <PrimaryButton onClick={saveContent} disabled={contentSaving}>{contentSaving ? "Saving" : "Save page content"}</PrimaryButton>
+          <h2 className="font-head text-[22px] sm:text-[24px] leading-none font-light tracking-tight">Page content</h2>
+          <p className="text-[13px] text-[#6E6E73] mt-1.5">Questions, social links, contact details and footer. The Save button keeps everything on this page.</p>
         </div>
       </div>
-      {contentMsg && <div className="mb-4 text-[12px] bg-white border border-black/10 px-3 py-2">{contentMsg}</div>}
 
       <Card className="p-5 mb-4">
         <div className="text-[11px] tracking-[0.16em] uppercase font-medium mb-1">FAQ section</div>
@@ -538,7 +359,7 @@ export function HomepageManager({
 
       <Card className="p-5 mb-4">
         <div className="text-[11px] tracking-[0.16em] uppercase font-medium mb-1">Category images</div>
-        <p className="text-[12px] text-[#6E6E73] mb-4">Images for the wall art tiles on the homepage. Paste a URL or upload one. Saved with &ldquo;Save page content&rdquo;.</p>
+        <p className="text-[12px] text-[#6E6E73] mb-4">Images for the wall art tiles on the homepage. Paste a URL or upload one.</p>
         <div className="space-y-2">
           {categories.map((c) => (
             <ImageField
@@ -554,35 +375,9 @@ export function HomepageManager({
       </Card>
 
       <Card className="p-5 mb-4">
-        <div className="text-[11px] tracking-[0.16em] uppercase font-medium mb-1">Section headings</div>
-        <p className="text-[12px] text-[#6E6E73] mb-4">Every homepage section heading and subtitle.</p>
-        <div className="space-y-6">
-          {SECTION_GROUPS.map((g) => (
-            <div key={g.key}>
-              <div className="text-[11px] tracking-[0.1em] uppercase text-[#8A8A90] mb-2">{g.title}</div>
-              <div className="space-y-3">
-                {g.fields.map((f) => (
-                  <Field key={f.key} label={f.label}>
-                    {f.label === "Subtitle" || f.label.startsWith("Subtitle ") ? (
-                      <textarea
-                        value={content.sections[f.key]}
-                        onChange={(e) => setContent({ ...content, sections: { ...content.sections, [f.key]: e.target.value } })}
-                        rows={2}
-                        className={inputCls}
-                      />
-                    ) : (
-                      <input
-                        value={content.sections[f.key]}
-                        onChange={(e) => setContent({ ...content, sections: { ...content.sections, [f.key]: e.target.value } })}
-                        className={inputCls}
-                      />
-                    )}
-                  </Field>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <Field label="Line under the wall art heading">
+          <textarea value={content.sections.wallpapersSub} onChange={(e) => setContent({ ...content, sections: { ...content.sections, wallpapersSub: e.target.value } })} rows={2} className={inputCls} />
+        </Field>
       </Card>
 
       <Card className="p-5">
@@ -596,6 +391,10 @@ export function HomepageManager({
           </Field>
         </div>
       </Card>
+      <div className="sticky bottom-3 mt-5 flex items-center gap-3 rounded-2xl bg-white border border-black/10 shadow-lg p-3">
+        <PrimaryButton onClick={save} disabled={saving}>{saving ? "Saving" : "Save changes"}</PrimaryButton>
+        {msg && <span role="status" className="text-[13px]">{msg}</span>}
+      </div>
     </div>
   );
 }

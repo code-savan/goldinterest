@@ -39,7 +39,7 @@ function SocialIcon({ network }: { network: SocialNetwork }) {
       return (
         <svg width="16" height="11" viewBox="0 0 24 16" fill="none">
           <path d="M23.5 2.3c-.2-.9-.9-1.6-1.8-1.8C19.9 0 12 0 12 0S4.1 0 2.3.5C1.4.7.7 1.4.5 2.3 0 4.2 0 8 0 8s0 3.8.5 5.7c.2.9.9 1.6 1.8 1.8C4.1 16 12 16 12 16s7.9 0 9.7-.5c.9-.2 1.6-.9 1.8-1.8.5-1.9.5-5.7.5-5.7s0-3.8-.5-5.7Z" fill="currentColor" />
-          <path d="M9.7 11.2 15.5 8 9.7 4.8v6.4Z" fill="#171717" />
+          <path d="M9.7 11.2 15.5 8 9.7 4.8v6.4Z" fill="#231B1C" />
         </svg>
       );
     case "x":

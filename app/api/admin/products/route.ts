@@ -1,17 +1,24 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { products } from "@/db/schema";
-import { requireDb } from "@/lib/store";
+import { InputError, readCategory, readPrices, saveMerch, slugify } from "@/lib/product-input";
+import { getStoredMerch, requireDb } from "@/lib/store";
 
-function slugify(name: string) {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80) || `product-${Date.now()}`;
+function fail(e: unknown) {
+  if (e instanceof InputError) return NextResponse.json({ error: e.message }, { status: 400 });
+  if (/duplicate key|unique/i.test(`${e} ${(e as { cause?: unknown })?.cause ?? ""}`))
+    return NextResponse.json({ error: "Another product already uses that name or link. Change it slightly." }, { status: 409 });
+  return NextResponse.json({ error: String(e) }, { status: 500 });
 }
 
 export async function GET() {
   try {
     const db = requireDb();
-    const rows = await db.select().from(products).orderBy(products.createdAt);
-    return NextResponse.json({ products: rows });
+    const [rows, merch] = await Promise.all([db.select().from(products).orderBy(products.createdAt), getStoredMerch()]);
+    return NextResponse.json({
+      products: rows.map((r) => ({ ...r, collections: merch.get(r.id)?.collections ?? [], garment: merch.get(r.id)?.garment ?? null })),
+    });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 503 });
   }
@@ -23,6 +30,7 @@ export async function POST(req: Request) {
     const b = await req.json();
     if (!b.name || b.price == null) return NextResponse.json({ error: "Name and price are required." }, { status: 400 });
     const id = b.id || `p-${Date.now().toString(36)}`;
+    const prices = readPrices(b);
     // Always store URL-safe slugs — raw user input ("Nightcrawlers only")
     // breaks product URLs, lookups and the sitemap.
     const slug = slugify(String(b.slug || `${slugify(b.name)}-${id.slice(-4)}`));
@@ -30,10 +38,11 @@ export async function POST(req: Request) {
       id,
       slug,
       name: String(b.name),
-      category: String(b.category || "hoodies"),
-      price: Number(b.price),
-      oldPrice: b.oldPrice != null && b.oldPrice !== "" ? Number(b.oldPrice) : null,
-      rating: Number(b.rating ?? 5),
+      category: readCategory(b.category || "hoodies"),
+      price: prices.price!,
+      oldPrice: prices.oldPrice ?? null,
+      // Ratings only ever come from customers, so a new piece starts with none.
+      rating: Number(b.rating ?? 0),
       reviews: Number(b.reviews ?? 0),
       colors: Array.isArray(b.colors) ? b.colors : [],
       sizes: Array.isArray(b.sizes) && b.sizes.length ? b.sizes : null,
@@ -45,12 +54,15 @@ export async function POST(req: Request) {
       active: req.headers.get("x-store-agent") === "1" ? false : b.active !== false,
     };
     await db.insert(products).values(row);
+    await saveMerch(id, b);
+    revalidatePath("/", "layout");
     return NextResponse.json({ ok: true, id });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return fail(e);
   }
 }
 
+/** Updates only the fields that were sent. */
 export async function PUT(req: Request) {
   try {
     const db = requireDb();
@@ -61,24 +73,25 @@ export async function PUT(req: Request) {
       .set({
         name: b.name,
         slug: b.slug ? slugify(String(b.slug)) : undefined,
-        category: b.category,
-        price: b.price != null ? Number(b.price) : undefined,
-        oldPrice: b.oldPrice === "" || b.oldPrice == null ? null : Number(b.oldPrice),
+        category: b.category != null ? readCategory(b.category) : undefined,
+        ...readPrices(b),
         rating: b.rating != null ? Number(b.rating) : undefined,
         reviews: b.reviews != null ? Number(b.reviews) : undefined,
         colors: b.colors,
-        sizes: b.sizes && b.sizes.length ? b.sizes : null,
+        sizes: "sizes" in b ? (b.sizes?.length ? b.sizes : null) : undefined,
         description: b.description,
         details: b.details,
         images: b.images,
-        badge: b.badge || null,
+        badge: "badge" in b ? b.badge || null : undefined,
         active: b.active,
         updatedAt: new Date(),
       })
       .where(eq(products.id, b.id));
+    await saveMerch(b.id, b);
+    revalidatePath("/", "layout");
     return NextResponse.json({ ok: true });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return fail(e);
   }
 }
 
@@ -89,8 +102,9 @@ export async function DELETE(req: Request) {
     const id = searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Missing id." }, { status: 400 });
     await db.delete(products).where(eq(products.id, id));
+    revalidatePath("/", "layout");
     return NextResponse.json({ ok: true });
   } catch (e) {
-    return NextResponse.json({ error: String(e) }, { status: 500 });
+    return fail(e);
   }
 }

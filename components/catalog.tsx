@@ -6,6 +6,8 @@ import { COLLECTIONS, EDITS, INTERESTS } from "@/lib/collections";
 import { categoryLabels, type Product } from "@/lib/products";
 import { colorFamily, FAMILY_SWATCH } from "@/lib/product-utils";
 import { ProductCard } from "./product-card";
+import { TilePic } from "./tile-row";
+import type { Tile } from "@/lib/tiles";
 import { CloseIcon, FilterIcon } from "./icons";
 
 const PRICES = [
@@ -30,7 +32,7 @@ const test: Record<Key, (p: Product, v: string) => boolean> = {
 };
 
 /** Product grid with filters and sorting. The address bar holds the state, so a filtered page can be shared. */
-export function Catalog({ products, hideCollections }: { products: Product[]; hideCollections?: boolean }) {
+export function Catalog({ products, hideCollections, types = [] }: { products: Product[]; hideCollections?: boolean; /** Picture buttons for the product types on this page. */ types?: Tile[] }) {
   const params = useSearchParams();
   const pathname = usePathname();
   const [sheet, setSheet] = useState(false);
@@ -89,7 +91,7 @@ export function Catalog({ products, hideCollections }: { products: Product[]; hi
           {options[k].map(({ v, label }) => { const on = active[k].includes(v); const n = count(k, v); return (
             <li key={v}>
               <label className={`flex items-center gap-3 min-h-11 lg:min-h-9 text-[14px] cursor-pointer ${!on && !n ? "opacity-40" : ""}`}>
-                <input type="checkbox" checked={on} disabled={!on && !n} onChange={() => toggle(k, v)} className="w-[18px] h-[18px] accent-[#292725]" />
+                <input type="checkbox" checked={on} disabled={!on && !n} onChange={() => toggle(k, v)} className="w-[18px] h-[18px] accent-[#3A2A2C]" />
                 {k === "color" && <span className="w-4 h-4 rounded-full border border-black/30" style={{ background: FAMILY_SWATCH[v] }} />}
                 <span className="flex-1">{label}</span><span className="text-muted text-[13px]">{n}</span>
               </label>
@@ -108,7 +110,19 @@ export function Catalog({ products, hideCollections }: { products: Product[]; hi
     </label>
   );
 
+  const oneType = active.type.length === 1 ? active.type[0] : "";
   return (
+    <>
+    {types.length > 1 && (
+      <div role="group" aria-label="Product type" className="relative -mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-1 pt-1 pb-3 lg:pb-7 flex gap-1.5 sm:gap-4 lg:gap-7 overflow-x-auto no-scrollbar">
+        {types.map((t) => (
+          <button key={t.id} type="button" aria-pressed={oneType === t.id} onClick={() => write((q) => (oneType === t.id ? q.delete("type") : q.set("type", t.id)))} className="shrink-0 w-[76px] lg:w-[104px] pt-1 flex flex-col items-center">
+            <TilePic image={t.image} on={oneType === t.id} />
+            <span className={`mt-2 text-[12px] lg:text-[14px] leading-4 ${oneType === t.id ? "font-semibold" : ""}`}>{t.label}</span>
+          </button>
+        ))}
+      </div>
+    )}
     <div className="lg:grid lg:grid-cols-[216px_minmax(0,1fr)] lg:gap-10">
       <aside aria-label="Filters" className="hidden lg:block">{panel}</aside>
       <div>
@@ -128,7 +142,7 @@ export function Catalog({ products, hideCollections }: { products: Product[]; hi
         )}
 
         {shown.length ? (
-          <div className="mt-5 lg:mt-7 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-3 gap-y-8 sm:gap-x-4 lg:gap-x-5 lg:gap-y-11">
+          <div className="mt-3 lg:mt-7 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-2.5 gap-y-5 sm:gap-x-4 lg:gap-x-5 lg:gap-y-10">
             {shown.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)}
           </div>
         ) : (
@@ -156,6 +170,7 @@ export function Catalog({ products, hideCollections }: { products: Product[]; hi
         </div>
       )}
     </div>
+    </>
   );
 }
 

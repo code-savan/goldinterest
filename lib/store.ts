@@ -1,3 +1,4 @@
+import { getSiteContent } from "@/lib/site-content";
 import { cache } from "react";
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
@@ -87,6 +88,9 @@ const staticCatalog = staticProducts.map((p) => ({
   badge: cleanBadge(p.badge),
   collections: LEGACY_COLLECTIONS[p.id] ?? [],
 }));
+
+/** For the admin, which reads products and their collections separately. */
+export const getStoredMerch = getMerch;
 
 /** Real, stored products only. Checkout and admin use this. */
 export const getStoredProducts = cache(async (activeOnly = true): Promise<Product[]> => {
@@ -182,7 +186,7 @@ export const DEFAULT_HERO_IMAGES: HeroImages = {
 
 export const DEFAULT_SETTINGS = {
   featuredIds: ["1", "2", "3", "4", "7", "9"],
-  announcement: "Free shipping on every order, worldwide",
+  announcement: "Free shipping to the US, UK, Canada and the rest of the world",
   heroKicker: "Gold Interest, Est. 2024",
   heroTitleTop: "Everything",
   heroTitleAccent: "for your",
@@ -244,6 +248,18 @@ export async function getPromoByCode(code: string): Promise<DbPromo | undefined>
   } catch {
     return undefined;
   }
+}
+
+export type PublicOffer = { code: string; label: string; text: string; endsAt?: string };
+
+/** The code the owner chose to show in the shop, only while it really works at checkout. */
+export async function getPublicOffer(): Promise<PublicOffer | undefined> {
+  const { offer } = await getSiteContent();
+  if (!offer.code) return undefined;
+  const p = await getPromoByCode(offer.code);
+  if (!p) return undefined;
+  const label = p.kind === "fixed" ? `$${Number(p.value).toFixed(Number(p.value) % 1 ? 2 : 0)} off` : `${Number(p.value)}% off`;
+  return { code: p.code, label, text: offer.text.trim(), endsAt: p.expiresAt ? new Date(p.expiresAt).toISOString() : undefined };
 }
 
 export function promoDiscount(promo: DbPromo, subtotal: number): number {
