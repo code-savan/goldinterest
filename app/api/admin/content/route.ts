@@ -24,8 +24,9 @@ export async function PUT(req: Request) {
     const b = await req.json();
     const saved: string[] = [];
     for (const key of KEYS) {
-      const value = b[key];
-      if (value && typeof value === "object") {
+      if (b[key] && typeof b[key] === "object") {
+        // `own` marks text saved from this admin, so the shop never swaps it for the built-in copy.
+        const value = { ...b[key], own: true };
         await db
           .insert(siteContent)
           .values({ key, value })

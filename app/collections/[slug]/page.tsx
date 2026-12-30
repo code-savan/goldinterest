@@ -17,15 +17,20 @@ type Props = { params: Promise<{ slug: string }> };
 export const generateStaticParams = () => Object.keys(COLLECTIONS).map((slug) => ({ slug }));
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const c = COLLECTIONS[(await params).slug];
+  const { slug } = await params;
+  const built = COLLECTIONS[slug];
+  if (!built) return {};
+  const own = (await getSiteContent()).layout.cards[slug];
+  const c = { ...built, title: own?.title || built.title, blurb: own?.blurb || built.blurb };
   return c ? { title: `${c.title}`, description: c.blurb, alternates: { canonical: `/collections/${c.slug}` } } : {};
 }
 
 export default async function CollectionPage({ params }: Props) {
   const { slug } = await params;
-  const info = COLLECTIONS[slug];
-  if (!info) notFound();
+  if (!COLLECTIONS[slug]) notFound();
   const [all, best, settings, content] = await Promise.all([getProducts(true), getBestsellerIds(), getSettings(), getSiteContent()]);
+  const { cards } = content.layout;
+  const info = { ...COLLECTIONS[slug], title: cards[slug]?.title || COLLECTIONS[slug].title, blurb: cards[slug]?.blurb || COLLECTIONS[slug].blurb };
   let items = productsIn(slug, all, best);
   if (!items.length) notFound();
   if (slug === "wall-art") {
@@ -36,10 +41,10 @@ export default async function CollectionPage({ params }: Props) {
   const siblings = (slug === "women" || EDITS.some((e) => e === slug) ? EDITS : slug === "unisex" || INTERESTS.some((i) => i === slug) ? INTERESTS : []) as readonly string[];
   const tabs = siblings.filter((s) => productsIn(s, all).length);
   const parent = info.parent?.href ?? `/collections/${slug}`;
-  const image = info.women ? BRAND[slug as "women"] : undefined;
+  const image = info.women ? cards[slug]?.image || BRAND[slug as "women"] : undefined;
 
   // The two main collections open with large picture buttons; the pages under them get a compact row.
-  const doors = info.parent ? [] : tabs.map((t) => ({ slug: t, label: COLLECTIONS[t].label, image: info.women ? BRAND[t as "getaway"] : (productsIn(t, all)[0].images[1] ?? productsIn(t, all)[0].images[0]) }));
+  const doors = info.parent ? [] : tabs.map((t) => ({ slug: t, label: cards[t]?.title || COLLECTIONS[t].label, image: cards[t]?.image || (info.women ? BRAND[t as "getaway"] : productsIn(t, all)[0].images[1] ?? productsIn(t, all)[0].images[0]) }));
   const types = typeTiles(items, `/collections/${slug}`, slug === "wall-art" ? content.categories.images : {});
 
   return (
@@ -70,7 +75,7 @@ export default async function CollectionPage({ params }: Props) {
         )}
         {info.parent && tabs.length > 1 && (
           <nav aria-label="Collections" className="-mx-4 sm:-mx-6 lg:mx-0 px-4 sm:px-6 lg:px-0 flex gap-2 overflow-x-auto no-scrollbar pb-3 lg:pb-6">
-            {[{ href: parent, label: "All", on: !info.parent }, ...tabs.map((t) => ({ href: `/collections/${t}`, label: COLLECTIONS[t].label, on: t === slug }))].map((t) => (
+            {[{ href: parent, label: "All", on: !info.parent }, ...tabs.map((t) => ({ href: `/collections/${t}`, label: cards[t]?.title || COLLECTIONS[t].label, on: t === slug }))].map((t) => (
               <Link key={t.href} href={t.href} aria-current={t.on ? "page" : undefined} className={`shrink-0 inline-flex items-center h-10 px-4 rounded-full text-[14px] font-medium border ${t.on ? "bg-charcoal text-white border-charcoal" : "border-[#D6CFC6] hover:border-charcoal"}`}>{t.label}</Link>
             ))}
           </nav>

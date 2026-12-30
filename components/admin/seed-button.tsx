@@ -27,7 +27,7 @@ export function SeedButton() {
       <button
         onClick={run}
         disabled={busy}
-        className="bg-[#131315] text-white rounded-xl px-6 py-3 text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-black disabled:opacity-50"
+        className="bg-[#131315] text-white rounded-xl px-6 py-3 text-[13px] font-medium hover:bg-black disabled:opacity-50"
       >
         {busy ? "Importing" : "Import current catalog"}
       </button>

@@ -1,7 +1,7 @@
 import { listOrders } from "@/lib/store";
 import { OrdersManager } from "@/components/admin/orders-manager";
 
-export default async function AdminOrdersPage() {
-  const initial = await listOrders(200);
-  return <OrdersManager initial={initial} />;
+export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ view?: string }> }) {
+  const [initial, { view }] = await Promise.all([listOrders(200), searchParams]);
+  return <OrdersManager initial={initial} start={view} />;
 }

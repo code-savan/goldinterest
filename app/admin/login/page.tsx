@@ -40,7 +40,7 @@ export default function AdminLoginPage() {
         </div>
         <form onSubmit={submit} className="mt-8 bg-white rounded-2xl p-6 space-y-4 shadow-xl">
           <div>
-            <label className="text-[11px] tracking-[0.16em] uppercase font-medium text-[#6E6E73]">Password</label>
+            <label className="text-[13px] font-medium text-[#6E6E73]">Password</label>
             <input
               type="password"
               value={password}
@@ -56,12 +56,12 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full min-h-[48px] bg-[#131315] text-white rounded-xl py-3.5 text-[11px] tracking-[0.18em] uppercase font-medium hover:bg-black disabled:opacity-60"
+            className="w-full min-h-[48px] bg-[#131315] text-white rounded-xl py-3.5 text-[13px] font-medium hover:bg-black disabled:opacity-60"
           >
             {busy ? "Signing in" : "Sign in"}
           </button>
         </form>
-        <a href="/" className="block text-center mt-6 text-[11px] tracking-[0.16em] uppercase text-white/50 hover:text-white">
+        <a href="/" className="block text-center mt-6 text-[13px] text-white/50 hover:text-white">
           Back to store
         </a>
       </div>

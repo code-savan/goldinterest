@@ -3,11 +3,14 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { SideNav } from "@/components/admin/side-nav";
+import { Tour } from "@/components/admin/tour";
 
 const TITLES: { href: string; label: string }[] = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/homepage", label: "Homepage" },
+  { href: "/admin/deals", label: "Special deal" },
+  { href: "/admin/words", label: "Words and pages" },
   { href: "/admin/discounts", label: "Discounts" },
   { href: "/admin/orders", label: "Orders" },
   { href: "/admin/reviews", label: "Reviews" },
@@ -66,6 +69,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </a>
           <button
             onClick={() => setOpen((v) => !v)}
+            data-tour="menu"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             className="w-11 h-11 flex flex-col items-center justify-center gap-[5px] text-white shrink-0"
@@ -126,21 +130,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </div>
             <div>
               <div className="font-head text-[15px] tracking-[0.12em] uppercase text-white">Gold Interest</div>
-              <div className="text-[10px] tracking-[0.24em] uppercase text-[#C9A96E]">Admin</div>
+              <div className="text-[13px] text-[#C9A96E]">Admin</div>
             </div>
           </div>
         </div>
-        <div className="flex-1">
+        <div className="flex-1" data-tour="menu">
           <SideNav />
         </div>
       </aside>
 
       {/* Content */}
       <main className="flex-1 min-h-0 min-w-0 overflow-y-auto overscroll-contain">
-        <div className="px-4 sm:px-6 lg:px-10 py-5 sm:py-8 lg:py-10 pb-24 lg:pb-10 max-w-[1120px] mx-auto safe-pb">
+        <div className={`px-4 sm:px-6 lg:px-10 py-5 sm:py-8 lg:py-10 pb-24 lg:pb-10 mx-auto safe-pb ${pathname === "/admin/homepage" ? "max-w-[1440px]" : "max-w-[1120px]"}`}>
           {children}
         </div>
       </main>
+      <Tour path={pathname} />
     </div>
   );
 }

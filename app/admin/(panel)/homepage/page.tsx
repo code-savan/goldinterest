@@ -1,24 +1,18 @@
-import { getProducts, getSettings } from "@/lib/store";
+import { HomepageEditor } from "@/components/admin/homepage-editor";
 import { getSiteContent } from "@/lib/site-content";
-import { HomepageManager } from "@/components/admin/homepage-manager";
+import { getBestsellerIds, getProducts, getPublicOffer, getSettings } from "@/lib/store";
 
 export default async function AdminHomepagePage() {
-  const [s, all, content] = await Promise.all([getSettings(), getProducts(false), getSiteContent()]);
+  const [s, products, best, c] = await Promise.all([getSettings(), getProducts(), getBestsellerIds(), getSiteContent()]);
+  const offer = await getPublicOffer();
+  const { featuredIds, announcement, ...rest } = s;
   return (
-    <HomepageManager
-      initialSettings={{
-        featuredIds: s.featuredIds,
-        announcement: s.announcement,
-        heroKicker: s.heroKicker,
-        heroTitleTop: s.heroTitleTop,
-        heroTitleAccent: s.heroTitleAccent,
-        heroTitleBottom: s.heroTitleBottom,
-        heroSubtitle: s.heroSubtitle,
-        heroImage: s.heroImage,
-        heroImages: { ...s.heroImages },
-      }}
-      products={all.map((p) => ({ id: p.id, name: p.name, price: p.price, image: p.images[0] || "" }))}
-      initialContent={content}
+    <HomepageEditor
+      initial={{ announcement, featuredIds, home: c.home, layout: c.layout, categories: c.categories, sections: c.sections, footer: c.footer, contact: c.contact, socials: c.socials }}
+      settings={{ ...rest }}
+      products={products}
+      best={best}
+      offer={offer}
     />
   );
 }

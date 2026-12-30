@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { products } from "@/db/schema";
@@ -305,7 +306,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
       <PageTitle
         title="Products"
         sub={`${list.filter((p) => p.active).length} in the shop, ${list.filter((p) => !p.active).length} hidden.`}
-        action={<PrimaryButton onClick={() => open({ ...emptyDraft })}>New product</PrimaryButton>}
+        action={<PrimaryButton data-tour="add-product" onClick={() => open({ ...emptyDraft })}>New product</PrimaryButton>}
       />
 
       <PreparedPieces initial={prepared} onAdded={refresh} />
@@ -340,7 +341,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
         <div className="divide-y divide-black/[0.06]">
           {filtered.length === 0 && <div className="p-8 text-center text-[13px] text-[#8A8A90]">No products match.</div>}
           {filtered.map((p) => (
-            <div key={p.id} className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-4">
+            <div key={p.id} data-tour={p === filtered[0] ? "product-row" : undefined} className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 p-4">
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <input type="checkbox" aria-label={`Select ${p.name}`} checked={picked.includes(p.id)} onChange={(e) => setPicked(e.target.checked ? [...picked, p.id] : picked.filter((x) => x !== p.id))} className="w-5 h-5 shrink-0 accent-[#131315]" />
                 <img src={(p.images as string[])[0] || undefined} alt="" className="w-12 h-14 rounded-lg object-cover bg-black/[0.03] shrink-0" />
@@ -353,17 +354,18 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
                   </div>
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <button onClick={() => bulk([p.id], p.active ? "hide" : "show")} className={`flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-lg border ${p.active ? "border-black/10" : "bg-[#131315] text-white border-[#131315]"}`}>
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button onClick={() => bulk([p.id], p.active ? "hide" : "show")} className={`flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[13px] px-2 sm:px-4 py-2 rounded-lg border ${p.active ? "border-black/10" : "bg-[#131315] text-white border-[#131315]"}`}>
                   {p.active ? "Hide" : "Show"}
                 </button>
-                <button onClick={() => open(toDraft(p))} className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-lg border border-black/10 underline underline-offset-4">
+                {p.active && <Link href={`/admin/deals?add=${encodeURIComponent(p.id)}`} className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[13px] whitespace-nowrap px-2 sm:px-4 py-2 rounded-lg border border-black/10">Special deal</Link>}
+                <button onClick={() => open(toDraft(p))} className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[13px] px-2 sm:px-4 py-2 rounded-lg border border-black/10 underline underline-offset-4">
                   Edit
                 </button>
-                <button onClick={() => copy(p)} className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-lg border border-black/10">
+                <button onClick={() => copy(p)} className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[13px] px-2 sm:px-4 py-2 rounded-lg border border-black/10">
                   Copy
                 </button>
-                <button onClick={() => remove(p.id)} className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-lg border border-red-200 text-red-700 underline underline-offset-4">
+                <button onClick={() => remove(p.id)} className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[13px] px-2 sm:px-4 py-2 rounded-lg border border-red-200 text-red-700 underline underline-offset-4">
                   Delete
                 </button>
               </div>
@@ -402,14 +404,14 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
             >
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div>
-                  <div className="text-[11px] tracking-[0.18em] uppercase text-[#8C6A2F] font-medium">{draft.id ? "Editing" : "New product"}</div>
+                  <div className="text-[13px] text-[#8C6A2F] font-medium">{draft.id ? "Editing" : "New product"}</div>
                   <div className="font-head text-[28px] sm:text-[32px] leading-none font-light mt-1.5">
                     {draft.id ? draft.name || "Edit product" : "New product"}
                   </div>
                 </div>
                 <button
                   onClick={closeDraft}
-                  className="shrink-0 h-11 px-5 rounded-xl border border-black/10 bg-white text-[11px] tracking-[0.14em] uppercase hover:border-[#131315] transition-colors"
+                  className="shrink-0 h-11 px-5 rounded-xl border border-black/10 bg-white text-[13px] hover:border-[#131315] transition-colors"
                 >
                   Close ✕
                 </button>
@@ -479,7 +481,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
                   <input value={draft.badge} onChange={(e) => setDraft({ ...draft, badge: e.target.value })} className={inputCls} placeholder="NEW" />
                 </Field>
                 <Field label="In the shop?">
-                  <button type="button" onClick={() => setDraft({ ...draft, active: !draft.active })} className={`w-full min-h-[44px] py-2.5 text-[11px] tracking-[0.14em] uppercase rounded-xl border ${draft.active ? "bg-[#131315] text-white border-[#131315]" : "bg-white border-black/10"}`}>
+                  <button type="button" onClick={() => setDraft({ ...draft, active: !draft.active })} className={`w-full min-h-[44px] py-2.5 text-[13px] rounded-xl border ${draft.active ? "bg-[#131315] text-white border-[#131315]" : "bg-white border-black/10"}`}>
                     {draft.active ? "Yes, shoppers can see it" : "No, keep it hidden"}
                   </button>
                 </Field>
@@ -513,7 +515,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
                   </div>
                 )}
                 <div className="flex flex-wrap gap-2 mt-2">
-                  <label className={`cursor-pointer border border-[#131315] rounded-xl px-4 py-2.5 text-[11px] tracking-[0.14em] uppercase font-medium hover:bg-[#131315] hover:text-white transition-colors ${uploading ? "opacity-60 pointer-events-none" : ""}`}>
+                  <label className={`cursor-pointer border border-[#131315] rounded-xl px-4 py-2.5 text-[13px] font-medium hover:bg-[#131315] hover:text-white transition-colors ${uploading ? "opacity-60 pointer-events-none" : ""}`}>
                     {uploading ? "Uploading" : "Upload images"}
                     <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { uploadMany(e.target.files); e.target.value = ""; }} />
                   </label>
@@ -568,7 +570,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
                         {c.image ? (
                           <button
                             onClick={() => { const n = [...draft.colors]; const { image: _drop, ...rest } = n[i]; n[i] = rest; setDraft({ ...draft, colors: n }); }}
-                            className="shrink-0 min-h-[44px] px-3 text-[11px] tracking-[0.1em] uppercase text-red-700 underline underline-offset-4"
+                            className="shrink-0 min-h-[44px] px-3 text-[13px] text-red-700 underline underline-offset-4"
                           >
                             Untag
                           </button>
@@ -576,7 +578,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
                           draft.images.length > 0 && (
                             <button
                               onClick={() => setTagging(tagging === i ? null : i)}
-                              className="shrink-0 min-h-[44px] px-4 text-[11px] tracking-[0.1em] uppercase rounded-lg border border-black/10"
+                              className="shrink-0 min-h-[44px] px-4 text-[13px] rounded-lg border border-black/10"
                             >
                               {tagging === i ? "Close" : "Tag image"}
                             </button>
@@ -585,7 +587,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
                       </div>
                       {tagging === i && draft.images.length > 0 && (
                         <div>
-                          <div className="text-[11px] tracking-[0.1em] uppercase text-[#8A8A90] mb-1.5">Tap an image to tag it to {c.name || "this color"}</div>
+                          <div className="text-[13px] text-[#8A8A90] mb-1.5">Tap an image to tag it to {c.name || "this color"}</div>
                           <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
                             {draft.images.map((u) => (
                               <button
@@ -612,7 +614,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
                 <div className="space-y-3">
                   {SIZE_GROUPS.map((g) => (
                     <div key={g.label}>
-                      <div className="text-[11px] tracking-[0.1em] uppercase text-[#8A8A90] mb-1.5">{g.label}</div>
+                      <div className="text-[13px] text-[#8A8A90] mb-1.5">{g.label}</div>
                       <div className="flex flex-wrap gap-1.5">
                         {g.sizes.map((s) => {
                           const on = draft.sizes.includes(s);
@@ -638,7 +640,7 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
                   ))}
                   {draft.sizes.filter((s) => !SIZE_ORDER.includes(s)).length > 0 && (
                     <div>
-                      <div className="text-[11px] tracking-[0.1em] uppercase text-[#8A8A90] mb-1.5">Custom</div>
+                      <div className="text-[13px] text-[#8A8A90] mb-1.5">Custom</div>
                       <div className="flex flex-wrap gap-1.5">
                         {draft.sizes
                           .filter((s) => !SIZE_ORDER.includes(s))

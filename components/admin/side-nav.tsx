@@ -41,6 +41,26 @@ const links = [
     ),
   },
   {
+    href: "/admin/deals",
+    label: "Special deal",
+    exact: false,
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 9h16v3H4zM5.500 12v8h13v-8M12 9v11M12 9S10.500 4 8 4.500 8.500 9 12 9ZM12 9s1.500-5 4-4.500S15.500 9 12 9Z" />
+      </svg>
+    ),
+  },
+  {
+    href: "/admin/words",
+    label: "Words and pages",
+    exact: false,
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 6V4.500h14V6M12 4.500v15M9 19.500h6" />
+      </svg>
+    ),
+  },
+  {
     href: "/admin/discounts",
     label: "Discounts",
     exact: false,
@@ -80,7 +100,6 @@ export function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex flex-col h-full">
       <nav className="flex flex-col gap-1 px-4" aria-label="Admin">
-        <div className="px-2 pb-2 text-[10px] tracking-[0.22em] uppercase text-white/35">Manage</div>
         {links.map((l) => {
           const active = l.exact ? pathname === l.href : pathname === l.href || pathname.startsWith(l.href + "/");
           return (
@@ -89,7 +108,7 @@ export function SideNav({ onNavigate }: { onNavigate?: () => void }) {
               href={l.href}
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
-              className={`relative flex items-center gap-3 min-h-[48px] px-4 text-[12px] tracking-[0.12em] uppercase rounded-xl whitespace-nowrap transition-colors ${
+              className={`relative flex items-center gap-3 min-h-[48px] px-4 text-[13px] rounded-xl whitespace-nowrap transition-colors ${
                 active ? "text-white bg-white/[0.08]" : "text-white/55 hover:text-white hover:bg-white/[0.05]"
               }`}
             >
@@ -101,12 +120,21 @@ export function SideNav({ onNavigate }: { onNavigate?: () => void }) {
         })}
       </nav>
       <div className="mt-auto px-4 pt-4 pb-2 space-y-1">
+        <button
+          type="button"
+          data-tour="guide"
+          onClick={() => { onNavigate?.(); window.setTimeout(() => window.dispatchEvent(new Event("admin-guide")), onNavigate ? 350 : 0); }}
+          className="w-full flex items-center gap-3 min-h-[48px] px-4 text-[14px] text-white/55 hover:text-white hover:bg-white/[0.05] rounded-xl"
+        >
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="8.500" /><path d="M9.700 9.500a2.400 2.400 0 1 1 3.400 2.200c-.8.4-1.100.9-1.100 1.800M12 16.300v.1" /></svg>
+          Show me around
+        </button>
         <a
           href="/"
           target="_blank"
           rel="noreferrer"
           onClick={onNavigate}
-          className="flex items-center gap-3 min-h-[48px] px-4 text-[12px] tracking-[0.12em] uppercase text-white/55 hover:text-white hover:bg-white/[0.05] rounded-xl"
+          className="flex items-center gap-3 min-h-[48px] px-4 text-[13px] text-white/55 hover:text-white hover:bg-white/[0.05] rounded-xl"
         >
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
             <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />

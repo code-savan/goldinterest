@@ -84,7 +84,7 @@ export function ReviewsManager({ initial }: { initial: Review[] }) {
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={`flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center px-4 text-[11px] tracking-[0.12em] uppercase rounded-lg border ${filter === f ? "bg-[#131315] text-white border-[#131315]" : "bg-white border-black/10"}`}
+              className={`flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center px-4 text-[13px] rounded-lg border ${filter === f ? "bg-[#131315] text-white border-[#131315]" : "bg-white border-black/10"}`}
             >
               {f}
             </button>
@@ -123,13 +123,13 @@ export function ReviewsManager({ initial }: { initial: Review[] }) {
                   <div className="flex gap-2 mt-3">
                     <button
                       onClick={() => toggle(r)}
-                      className={`flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[11px] tracking-[0.12em] uppercase px-4 rounded-lg border ${r.active ? "border-black/10" : "bg-[#131315] text-white border-[#131315]"}`}
+                      className={`flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[13px] px-4 rounded-lg border ${r.active ? "border-black/10" : "bg-[#131315] text-white border-[#131315]"}`}
                     >
                       {r.active ? "Hide" : "Show"}
                     </button>
                     <button
                       onClick={() => remove(r.id)}
-                      className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[11px] tracking-[0.12em] uppercase px-4 rounded-lg border border-red-200 text-red-700"
+                      className="flex-1 sm:flex-none min-h-[44px] inline-flex items-center justify-center text-[13px] px-4 rounded-lg border border-red-200 text-red-700"
                     >
                       Delete
                     </button>

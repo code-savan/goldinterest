@@ -12,7 +12,7 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
   return (
     <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-end sm:justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
       <div className="min-w-0">
-        <h1 className="font-head text-[26px] sm:text-[30px] lg:text-[34px] leading-tight sm:leading-none font-light tracking-tight">{title}</h1>
+        <h1 className="font-head text-[26px] sm:text-[30px] lg:text-[34px] leading-tight sm:leading-none font-semibold tracking-[-0.02em]">{title}</h1>
         {sub && <p className="text-[13px] text-[#6E6E73] mt-1.5 sm:mt-2 leading-5">{sub}</p>}
       </div>
       {action && <div className="w-full sm:w-auto shrink-0">{action}</div>}
@@ -23,7 +23,7 @@ export function PageTitle({ title, sub, action }: { title: string; sub?: string;
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="text-[11px] tracking-[0.14em] uppercase font-medium text-[#6E6E73]">{label}</span>
+      <span className="text-[13px] font-medium text-[#6E6E73]">{label}</span>
       <div className="mt-1.5">{children}</div>
     </label>
   );
@@ -36,7 +36,7 @@ export function PrimaryButton({ children, ...props }: ButtonHTMLAttributes<HTMLB
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center text-center w-full sm:w-auto min-h-[44px] bg-[#131315] text-white rounded-xl px-6 py-3 text-[11px] tracking-[0.16em] uppercase font-medium hover:bg-black disabled:opacity-50 transition-colors ${props.className || ""}`}
+      className={`inline-flex items-center justify-center text-center w-full sm:w-auto min-h-[44px] bg-[#131315] text-white rounded-xl px-6 py-3 text-[13px] font-medium hover:bg-black disabled:opacity-50 transition-colors ${props.className || ""}`}
     >
       {children}
     </button>
@@ -47,7 +47,7 @@ export function GhostButton({ children, ...props }: ButtonHTMLAttributes<HTMLBut
   return (
     <button
       {...props}
-      className={`inline-flex items-center justify-center text-center min-h-[44px] border border-black/10 bg-white rounded-xl px-5 py-2.5 text-[11px] tracking-[0.14em] uppercase hover:border-[#131315] disabled:opacity-50 transition-colors ${props.className || ""}`}
+      className={`inline-flex items-center justify-center text-center min-h-[44px] border border-black/10 bg-white rounded-xl px-5 py-2.5 text-[13px] hover:border-[#131315] disabled:opacity-50 transition-colors ${props.className || ""}`}
     >
       {children}
     </button>
@@ -66,7 +66,7 @@ export function StatusBadge({ status }: { status: string }) {
     cancelled: "bg-black/[0.06] text-[#8A8A90]",
   };
   return (
-    <span className={`inline-block px-3 py-1 text-[11px] tracking-[0.08em] uppercase font-medium rounded-full ${map[status] || "bg-black/[0.06] text-[#55555A]"}`}>
+    <span className={`inline-block px-3 py-1 text-[13px] capitalize font-medium rounded-full ${map[status] || "bg-black/[0.06] text-[#55555A]"}`}>
       {status}
     </span>
   );
@@ -76,7 +76,7 @@ export function StatusBadge({ status }: { status: string }) {
 export function Group({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <div role="group" aria-label={label}>
-      <div className="text-[11px] tracking-[0.14em] uppercase font-medium text-[#6E6E73]">{label}</div>
+      <div className="text-[13px] font-medium text-[#6E6E73]">{label}</div>
       {hint && <p className="mt-1 text-[12px] leading-5 text-[#6E6E73]">{hint}</p>}
       <div className="mt-2">{children}</div>
     </div>

@@ -8,13 +8,14 @@ import { AnnouncementBar } from "@/components/announcement-bar";
 import { BottomNav } from "@/components/bottom-nav";
 import { CouponStrip } from "@/components/coupon-strip";
 import { Header } from "@/components/header";
+import { DealPopup } from "@/components/deal-popup-lazy";
 import { DeferredDrawers } from "@/components/deferred-drawers";
 import { Footer } from "@/components/footer";
 import { PageTransition } from "@/components/page-transition";
 import { WhopLoader } from "@/components/whop-loader";
 import { getBestsellerIds, getProducts, getPublicOffer, getSettings } from "@/lib/store";
 import { buildNav } from "@/lib/collections";
-import { getSiteContent } from "@/lib/site-content";
+import { DEAL_MAX, dealRunning, getSiteContent } from "@/lib/site-content";
 import { headers } from "next/headers";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -81,6 +82,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Bags are kept on the shopper's phone, so today's prices are handed over on every visit.
   const prices = Object.fromEntries(all.map((p) => [p.id, [p.price, p.oldPrice ?? null] as [number, number | null]]));
   const nav = buildNav(all, best);
+  const dealItems = content.deal.on && dealRunning(content.deal)
+    ? content.deal.productIds.flatMap((id) => all.find((p) => p.id === id) ?? []).slice(0, DEAL_MAX).map(({ id, slug, name, images, price, oldPrice }) => ({ id, slug, name, image: images[0], price, oldPrice }))
+    : [];
   return (
     <html lang="en" className={`${fonts} h-full antialiased`}>
       <head>
@@ -97,6 +101,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               <Header nav={nav} email={content.contact.email} />
               {offer && <CouponStrip offer={offer} />}
               <DeferredDrawers />
+              {dealItems.length > 0 && <DealPopup deal={content.deal} items={dealItems} />}
               <main id="main" className="flex-1">
                 <PageTransition>{children}</PageTransition>
               </main>
