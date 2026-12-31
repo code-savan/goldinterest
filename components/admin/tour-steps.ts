@@ -26,6 +26,10 @@ export const TOURS: Record<string, Step[]> = {
     { at: "deal-often", title: "How often it appears", text: "Once a day is a good start. Shoppers who open the deal are not asked again." },
     { at: "deal-on", title: "Turn it on", text: "Switch it on and save. Switch it off any time." },
   ],
+  "/admin/collections": [
+    { at: "collection-list", title: "Every collection", text: "Green means shoppers can see it. Red means none of its products are in the shop yet. Open one to show its products or change its name and picture." },
+    { at: "save", title: "Save names and pictures", text: "Showing a product works straight away. A new name or picture needs Save." },
+  ],
   "/admin/products": [
     { at: "add-product", title: "Add a product", text: "Pictures, price, sizes and colours all go in one form." },
     { at: "product-row", title: "Each product", text: "Hide it, edit it, copy it, or make it a special deal. Tick several to put them on sale together." },
@@ -36,7 +40,7 @@ export const TOURS: Record<string, Step[]> = {
     { at: "order-row", title: "Move it along", text: "Open an order to see the address and items, then press the button for the next step." },
   ],
   "/admin/words": [
-    { at: "words-tabs", title: "All the other words", text: "Questions, contact details, collections and your information pages are here." },
+    { at: "words-tabs", title: "All the other words", text: "Questions, contact details and your information pages are here." },
     { at: "save", title: "Save to publish", text: "Shoppers see your new words as soon as you save." },
   ],
 };

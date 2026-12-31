@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
 import { products } from "@/db/schema";
 import { InputError, readCategory, readPrices, saveMerch, slugify } from "@/lib/product-input";
-import { getStoredMerch, requireDb } from "@/lib/store";
+import { getStoredMerch, requireDb, storedCollections } from "@/lib/store";
 
 function fail(e: unknown) {
   if (e instanceof InputError) return NextResponse.json({ error: e.message }, { status: 400 });
@@ -17,7 +17,7 @@ export async function GET() {
     const db = requireDb();
     const [rows, merch] = await Promise.all([db.select().from(products).orderBy(products.createdAt), getStoredMerch()]);
     return NextResponse.json({
-      products: rows.map((r) => ({ ...r, collections: merch.get(r.id)?.collections ?? [], garment: merch.get(r.id)?.garment ?? null })),
+      products: rows.map((r) => ({ ...r, collections: storedCollections(r.id, merch), garment: merch.get(r.id)?.garment ?? null })),
     });
   } catch (e) {
     return NextResponse.json({ error: String(e) }, { status: 503 });

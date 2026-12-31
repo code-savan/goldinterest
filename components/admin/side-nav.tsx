@@ -30,6 +30,16 @@ const links = [
     ),
   },
   {
+    href: "/admin/collections",
+    label: "Collections",
+    exact: false,
+    icon: (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 9.500h16V20H4zM6 6.500h12M8 3.500h8" />
+      </svg>
+    ),
+  },
+  {
     href: "/admin/homepage",
     label: "Homepage",
     exact: false,

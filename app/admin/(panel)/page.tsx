@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { dbReady } from "@/db";
 import { adminConfigured } from "@/lib/admin-auth";
-import { adminProductCount, getProducts, orderStats } from "@/lib/store";
+import { adminProductCount, getProducts, getStoredProducts, orderStats } from "@/lib/store";
+import { listWords, readyButHidden } from "@/lib/collection-status";
 import { dealRunning, getSiteContent } from "@/lib/site-content";
 import { onSale } from "@/lib/pricing";
 import { promos } from "@/db/schema";
@@ -29,15 +30,19 @@ export default async function AdminDashboard() {
 
   const { deal } = content;
   const dealOn = deal.on && dealRunning(deal) && deal.productIds.some((id) => products.some((p) => p.id === id));
+  const live = new Set(products.map((p) => p.id));
+  const waiting = readyButHidden((await getStoredProducts(false)).map((p) => ({ ...p, active: live.has(p.id) })));
   const n = stats.byStatus;
   const todo = [
     n.paid && { href: "/admin/orders?view=new", text: `${n.paid} new ${n.paid === 1 ? "order" : "orders"} to prepare` },
     n.preparing && { href: "/admin/orders?view=preparing", text: `${n.preparing} ${n.preparing === 1 ? "order" : "orders"} to ship` },
+    waiting.length > 0 && { href: "/admin/collections", text: `${listWords(waiting)} ${waiting.length === 1 ? "is" : "are"} not in the shop: all the products are hidden` },
     deal.on && !dealOn && { href: "/admin/deals", text: "Your special deal is switched on but has ended or has no product" },
     !content.socials.links.some((l) => l.active && l.url) && { href: "/admin/words", text: "Add your social links so shoppers can follow you" },
   ].filter((t) => !!t);
   const quick = [
     { href: "/admin/products", label: "Add or edit products" },
+    { href: "/admin/collections", label: "Show or edit a collection" },
     { href: "/admin/homepage", label: "Change the homepage" },
     { href: "/admin/deals", label: dealOn ? "Edit the special deal" : "Start a special deal" },
     { href: "/admin/discounts", label: "Make a discount code" },

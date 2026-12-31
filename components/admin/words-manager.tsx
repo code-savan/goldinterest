@@ -1,32 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { CardsPanel, FooterPanel, ICON_BTN } from "@/components/admin/home-panels";
+import { FooterPanel, ICON_BTN } from "@/components/admin/home-panels";
 import { SaveBar } from "@/components/admin/save-bar";
 import { SortList } from "@/components/admin/sortable";
 import { Card, Field, GhostButton, chipCls, inputCls } from "@/components/admin/ui";
 import { put, useDraft } from "@/components/admin/use-draft";
-import type { CardContent, ContactContent, FaqContent, FooterContent, LayoutContent, PagesContent, SocialsContent } from "@/lib/content";
-import type { HomeCard } from "@/lib/home";
+import type { ContactContent, FaqContent, FooterContent, PagesContent, SocialsContent } from "@/lib/content";
 
 type Entry = { id: string; h: string; t: string };
-type Draft = { faq: Entry[]; contact: ContactContent; socials: SocialsContent; footer: FooterContent; layout: LayoutContent; about: PagesContent["about"]; shipping: Entry[]; returns: Entry[] };
+type Draft = { faq: Entry[]; contact: ContactContent; socials: SocialsContent; footer: FooterContent; about: PagesContent["about"]; shipping: Entry[]; returns: Entry[] };
 const keyed = (l: { h: string; t: string }[]): Entry[] => l.map(({ h, t }, i) => ({ id: `e${i}`, h, t }));
 const plain = (l: Entry[]) => l.filter((e) => e.h.trim() || e.t.trim()).map(({ h, t }) => ({ h, t }));
 
-const TABS = [["faq", "Questions", "/help"], ["contact", "Contact and footer", "/contact"], ["collections", "Collections", "/collections/unisex"], ["about", "About", "/about"], ["shipping", "Shipping", "/shipping"], ["returns", "Returns", "/returns"]] as const;
+const TABS = [["faq", "Questions", "/help"], ["contact", "Contact and footer", "/contact"], ["about", "About", "/about"], ["shipping", "Shipping", "/shipping"], ["returns", "Returns", "/returns"]] as const;
 
-export function WordsManager({ faq, pages, cards, ...rest }: { faq: FaqContent; pages: PagesContent; cards: HomeCard[] } & Pick<Draft, "contact" | "socials" | "footer" | "layout">) {
+export function WordsManager({ faq, pages, ...rest }: { faq: FaqContent; pages: PagesContent } & Pick<Draft, "contact" | "socials" | "footer">) {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("faq");
   const d = useDraft<Draft>({ faq: keyed(faq.items.map((i) => ({ h: i.q, t: i.a }))), about: pages.about, shipping: keyed(pages.shipping), returns: keyed(pages.returns), ...rest }, async (c, all) => {
     const body: Record<string, unknown> = {};
-    for (const k of ["contact", "socials", "footer", "layout"] as const) if (c[k]) body[k] = c[k];
+    for (const k of ["contact", "socials", "footer"] as const) if (c[k]) body[k] = c[k];
     if (c.faq) body.faq = { ...faq, items: plain(all.faq).map((e) => ({ q: e.h, a: e.t })) };
     if (c.about || c.shipping || c.returns) body.pages = { about: all.about, shipping: plain(all.shipping), returns: plain(all.returns) };
     await put("/api/admin/content", body);
   });
   const { draft, change } = d;
-  const card = (slug: string, p: CardContent) => change({ layout: { ...draft.layout, cards: { ...draft.layout.cards, [slug]: { ...draft.layout.cards[slug], ...p } } } }, `card-${slug}-${Object.keys(p)}`);
 
   return (
     <div>
@@ -37,7 +35,6 @@ export function WordsManager({ faq, pages, cards, ...rest }: { faq: FaqContent; 
       <Card className="p-4 sm:p-6 max-w-[820px]">
         {tab === "faq" && <Entries key="faq" list={draft.faq} onChange={(v) => change({ faq: v })} head="Question" body="Answer" add="Add a question" />}
         {tab === "contact" && <FooterPanel footer={draft.footer} contact={draft.contact} socials={draft.socials} onFooter={(footer) => change({ footer })} onContact={(contact) => change({ contact })} onSocials={(socials) => change({ socials })} />}
-        {tab === "collections" && <CardsPanel cards={cards} own={draft.layout.cards} onChange={card} />}
         {tab === "about" && (
           <div className="space-y-4">
             <Field label="Heading"><input value={draft.about.title} onChange={(e) => change({ about: { ...draft.about, title: e.target.value } })} className={inputCls} /></Field>

@@ -92,6 +92,9 @@ const staticCatalog = staticProducts.map((p) => ({
 /** For the admin, which reads products and their collections separately. */
 export const getStoredMerch = getMerch;
 
+/** A product's collections, the same way the shop reads them. */
+export const storedCollections = (id: string, merch: Map<string, Merch>): string[] => { const own = merch.get(id)?.collections; return own?.length ? own : LEGACY_COLLECTIONS[id] ?? []; };
+
 /** Real, stored products only. Checkout and admin use this. */
 export const getStoredProducts = cache(async (activeOnly = true): Promise<Product[]> => {
   return safe(async () => {

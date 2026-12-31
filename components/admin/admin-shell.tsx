@@ -8,6 +8,7 @@ import { Tour } from "@/components/admin/tour";
 const TITLES: { href: string; label: string }[] = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/products", label: "Products" },
+  { href: "/admin/collections", label: "Collections" },
   { href: "/admin/homepage", label: "Homepage" },
   { href: "/admin/deals", label: "Special deal" },
   { href: "/admin/words", label: "Words and pages" },

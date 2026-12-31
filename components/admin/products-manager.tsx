@@ -7,6 +7,7 @@ import type { products } from "@/db/schema";
 import { Card, Field, GhostButton, Group, PageTitle, PrimaryButton, chipCls, inputCls } from "@/components/admin/ui";
 import { PreparedPieces } from "@/components/admin/prepared-pieces";
 import { COLLECTIONS, EDITS, FASHION, INTERESTS } from "@/lib/collections";
+import { OWNER_COLLECTIONS } from "@/lib/collection-status";
 import { GARMENTS, type GarmentKey } from "@/lib/garments";
 import { lessPercent, percentOff } from "@/lib/pricing";
 import { categoryLabels, type Category, type Product } from "@/lib/products";
@@ -20,11 +21,11 @@ const typeName = (c: string) => categoryLabels[c as Category] ?? c;
 const isFashion = (c: string) => FASHION.includes(c as Category);
 const usd = (n: number) => `$${n.toFixed(2)}`;
 
-type View = "all" | "visible" | "hidden" | "sale" | "women" | "unisex";
-const VIEWS: [View, string][] = [["all", "Everything"], ["visible", "In the shop"], ["hidden", "Hidden"], ["sale", "On sale"], ["women", "Women's"], ["unisex", "Unisex"]];
+type View = "all" | "visible" | "hidden" | "sale";
+const VIEWS: [View, string][] = [["all", "Everything"], ["visible", "In the shop"], ["hidden", "Hidden"], ["sale", "On sale"]];
 const reduced = (r: Row) => percentOff({ price: Number(r.price), oldPrice: r.oldPrice == null ? null : Number(r.oldPrice) });
 const inView = (r: Row, v: View) =>
-  v === "all" || (v === "visible" ? r.active : v === "hidden" ? !r.active : v === "sale" ? reduced(r) > 0 : Boolean(r.collections?.includes(v)));
+  v === "all" || (v === "visible" ? r.active : v === "hidden" ? !r.active : reduced(r) > 0);
 
 const SIZE_GROUPS = [
   { label: "Apparel", sizes: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"] },
@@ -115,15 +116,16 @@ function toDraft(r: Row): Draft {
   };
 }
 
-export function ProductsManager({ initial, prepared }: { initial: Row[]; prepared: Product[] }) {
+export function ProductsManager({ initial, prepared, within = "", startNew }: { initial: Row[]; prepared: Product[]; within?: string; startNew?: string }) {
   const [list, setList] = useState<Row[]>(initial);
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState("all");
   const [view, setView] = useState<View>("all");
+  const [group, setGroup] = useState(within);
   const [picked, setPicked] = useState<string[]>([]);
   const [pct, setPct] = useState("");
   const [note, setNote] = useState("");
-  const [draft, setDraft] = useState<Draft | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(startNew ? { ...emptyDraft, collections: [startNew, ...(COLLECTIONS[startNew].parent ? [COLLECTIONS[startNew].women ? "women" : "unisex"] : [])] } : null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -148,9 +150,10 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
         (p) =>
           (cat === "all" || p.category === cat) &&
           inView(p, view) &&
+          (group === "" || p.collections?.includes(group)) &&
           (query === "" || `${p.name} ${p.slug}`.toLowerCase().includes(query.toLowerCase()))
       ),
-    [list, query, cat, view]
+    [list, query, cat, view, group]
   );
 
   const refresh = async () => {
@@ -319,16 +322,20 @@ export function ProductsManager({ initial, prepared }: { initial: Row[]; prepare
           placeholder="Search products"
           className={`w-full sm:max-w-[260px] ${inputCls}`}
         />
-        <select value={cat} onChange={(e) => setCat(e.target.value)} className={`w-full sm:w-auto ${inputCls}`} style={{ maxWidth: 220 }}>
+        <select aria-label="Type" value={cat} onChange={(e) => setCat(e.target.value)} className={`w-full sm:w-auto ${inputCls}`} style={{ maxWidth: 220 }}>
           <option value="all">All types</option>
           {CATEGORIES.map((c) => (
             <option key={c} value={c}>{typeName(c)}</option>
           ))}
         </select>
+        <select aria-label="Collection" value={group} onChange={(e) => { setGroup(e.target.value); setPicked([]); }} className={`w-full sm:w-auto ${inputCls}`} style={{ maxWidth: 220 }}>
+          <option value="">All collections</option>
+          {OWNER_COLLECTIONS.map((c) => <option key={c} value={c}>{COLLECTIONS[c].label}</option>)}
+        </select>
       </div>
       <div className="flex gap-2 mb-4 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0">
         {VIEWS.map(([v, label]) => (
-          <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); setPicked([]); }} className={`shrink-0 ${chipCls(view === v)}`}>{label} {list.filter((p) => inView(p, v)).length}</button>
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => { setView(v); setPicked([]); }} className={`shrink-0 ${chipCls(view === v)}`}>{label} {list.filter((p) => inView(p, v) && (group === "" || p.collections?.includes(group))).length}</button>
         ))}
       </div>
       {filtered.length > 0 && (

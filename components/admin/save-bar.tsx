@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import type { useDraft } from "@/components/admin/use-draft";
 
 /** Title, undo and Save, always in reach at the top of the page. */
-export function SaveBar({ title, d, view = "/", children }: { title: string; d: Pick<ReturnType<typeof useDraft<object>>, "undo" | "canUndo" | "save" | "changed" | "state" | "error">; view?: string; children?: ReactNode }) {
-  const word = d.state === "saving" ? "Saving…" : d.state === "error" ? d.error : d.changed ? "Changes not saved yet" : d.state === "saved" ? "Saved. Shoppers see it now." : "Everything is saved";
+export function SaveBar({ title, d, view = "/", done, children }: { title: string; d: Pick<ReturnType<typeof useDraft<object>>, "undo" | "canUndo" | "save" | "changed" | "state" | "error">; view?: string; done?: string; children?: ReactNode }) {
+  const word = d.state === "saving" ? "Saving…" : d.state === "error" ? d.error : d.changed ? "Changes not saved yet" : d.state === "saved" ? done ?? "Saved. Shoppers see it now." : "Everything is saved";
   const btn = "min-h-11 px-3 sm:px-4 inline-flex items-center rounded-xl border border-black/15 bg-white text-[14px] font-medium hover:border-[#131315] disabled:opacity-40";
   return (
     <div className="sticky -top-px z-40 -mx-4 sm:-mx-6 lg:-mx-10 px-4 sm:px-6 lg:px-10 py-3 mb-5 bg-[#F3F3F1]/95 backdrop-blur border-b border-black/[0.08]">

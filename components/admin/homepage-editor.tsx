@@ -8,6 +8,8 @@ import { SaveBar } from "@/components/admin/save-bar";
 import { SortList } from "@/components/admin/sortable";
 import { Field, GhostButton, chipCls, inputCls } from "@/components/admin/ui";
 import { put, useDraft } from "@/components/admin/use-draft";
+import { listWords } from "@/lib/collection-status";
+import { COLLECTIONS, EDITS, INTERESTS, type CollectionSlug } from "@/lib/collections";
 import { fullOrder, type CardContent, type CategoriesContent, type ContactContent, type FooterContent, type HomeContent, type LayoutContent, type SectionId, type SectionsContent, type SocialsContent } from "@/lib/content";
 import { buildHome } from "@/lib/home";
 import type { Product } from "@/lib/products";
@@ -52,6 +54,7 @@ const WAITING: Record<SectionId, string> = {
   more: "Shows once there are four products.",
   shipping: "Shows once it has a heading.",
 };
+const PARTS: Partial<Record<SectionId, readonly string[]>> = { collections: ["unisex", "women"], interests: INTERESTS, edits: EDITS };
 const HELP: Record<SectionId, string> = {
   banners: "The large pictures at the top. Drag to change which comes first.",
   tiles: "Drag to reorder, hide the ones you do not want, or tap one to change its picture.",
@@ -72,6 +75,16 @@ export function HomepageEditor({ initial, settings, products, best, offer }: { i
     if (announcement !== undefined || featuredIds) await put("/api/admin/settings", { ...settings, announcement: all.announcement, featuredIds: all.featuredIds });
   });
   const { draft, change } = d;
+  /** Names the collections a section is waiting for, with the way to switch them on. */
+  const missing = (id: SectionId) => {
+    const off = (PARTS[id] ?? []).filter((s) => !products.some((p) => p.collections?.includes(s as CollectionSlug)));
+    if (!off.length) return null;
+    return (
+      <p onClick={(e) => e.stopPropagation()} className="m-3 rounded-lg border border-dashed border-black/25 bg-white px-4 py-3 text-center text-[13px] leading-5 text-[#55555A]">
+        {listWords(off.map((s) => COLLECTIONS[s].label))} {off.length === 1 ? "is" : "are"} not showing: no products in the shop yet. <Link href={off.length === 1 ? `/admin/collections?open=${off[0]}` : "/admin/collections"} className="font-medium text-[#131315] underline underline-offset-4">Open Collections</Link>
+      </p>
+    );
+  };
   const { layout, home } = draft;
   const [sel, setSel] = useState<Sel>(null);
   const [sheet, setSheet] = useState(false);
@@ -166,11 +179,11 @@ export function HomepageEditor({ initial, settings, products, best, offer }: { i
           />
         );
       case "collections":
-        return <CardsPanel cards={h.doors} own={layout.cards} onChange={card} />;
+        return <div className="space-y-4"><CardsPanel cards={h.doors} own={layout.cards} onChange={card} />{missing(sel)}</div>;
       case "interests":
-        return <div className="space-y-6">{heading(sel)}<CardsPanel cards={h.interests} own={layout.cards} onChange={card} /></div>;
+        return <div className="space-y-6">{heading(sel)}<CardsPanel cards={h.interests} own={layout.cards} onChange={card} />{missing(sel)}</div>;
       case "edits":
-        return <div className="space-y-6">{heading(sel)}<CardsPanel cards={h.edits} own={layout.cards} onChange={card} lines />{picks(sel)}</div>;
+        return <div className="space-y-6">{heading(sel)}<CardsPanel cards={h.edits} own={layout.cards} onChange={card} lines />{missing(sel)}{picks(sel)}</div>;
       case "shipping":
         return (
           <div className="space-y-4">
@@ -224,6 +237,7 @@ export function HomepageEditor({ initial, settings, products, best, offer }: { i
                     {!off && (ready
                       ? <SectionMock id={id} h={h} wide={wide} slideId={slide} onSlide={setSlide} edit={edit} shipping={home} />
                       : <p className="m-3 rounded-lg border border-dashed border-black/25 px-4 py-6 text-center text-[13px] leading-5 text-muted">{WAITING[id]}</p>)}
+                    {!off && missing(id)}
                   </div>
                 );
               }}
